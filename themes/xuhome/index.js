@@ -35,9 +35,10 @@ const AlgoliaSearchModal = dynamic(
 )
 
 const LayoutBase = props => {
-  const { children } = props
+  const { children, compactNotesLayout = false } = props
   const { fullWidth } = useGlobal()
-  const showSidebar = !fullWidth && siteConfig('XUHOME_SIDEBAR', false, CONFIG)
+  const showSidebar =
+    !compactNotesLayout && !fullWidth && siteConfig('XUHOME_SIDEBAR', false, CONFIG)
   const bgImage = siteConfig('XUHOME_BG_IMAGE', null, CONFIG)
 
   return (
@@ -63,16 +64,20 @@ const LayoutBase = props => {
       <div className='relative z-10'>
         <NavBar {...props} />
 
-        <div className='max-w-6xl mx-auto px-4 md:px-6 pt-6 pb-4'>
-          <Header {...props} />
-        </div>
+        {!compactNotesLayout && (
+          <div className='max-w-6xl mx-auto px-4 md:px-6 pt-6 pb-4'>
+            <Header {...props} />
+          </div>
+        )}
 
         <div
-          className='max-w-6xl mx-auto px-4 md:px-6'
-          style={{ minHeight: 'calc(100vh - 200px)' }}
+          className={compactNotesLayout ? 'max-w-6xl mx-auto px-4 pt-5 md:px-6' : 'max-w-6xl mx-auto px-4 md:px-6'}
+          style={compactNotesLayout ? undefined : { minHeight: 'calc(100vh - 200px)' }}
         >
           <div className='flex flex-col lg:flex-row gap-8'>
-            <main className='flex-1 min-w-0 pb-16'>{children}</main>
+            <main className={compactNotesLayout ? 'flex-1 min-w-0 pb-8' : 'flex-1 min-w-0 pb-16'}>
+              {children}
+            </main>
 
             {showSidebar && (
               <aside className='w-60 shrink-0 hidden lg:block'>

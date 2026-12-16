@@ -35,12 +35,11 @@ export default function NotesPage() {
         <title>片语预览 · 日汐博客</title>
         <meta name='robots' content='noindex,nofollow' key='robots' />
       </Head>
-      <div className='relative overflow-hidden rounded-2xl border border-stone-200 bg-[#faf4e9] px-6 py-9 dark:border-stone-700 dark:bg-stone-800 sm:px-10 sm:py-12'>
+      <div className='relative overflow-hidden rounded-2xl border border-stone-200 bg-[#faf4e9] px-5 py-6 dark:border-stone-700 dark:bg-stone-800 sm:px-8 sm:py-8'>
         <span aria-hidden='true' className='pointer-events-none absolute -right-8 -top-20 font-serif text-[14rem] leading-none text-amber-900/[0.06] dark:text-amber-100/10 sm:right-4'>汐</span>
-        <p className='relative text-xs font-semibold tracking-[0.3em] text-amber-900 dark:text-amber-200'>日汐博客 / 栏目预览</p>
-        <h1 id='notes-title' className='relative mt-3 font-serif text-5xl font-semibold tracking-wide'>片语</h1>
+        <h1 id='notes-title' className='relative font-serif text-4xl sm:text-5xl font-semibold tracking-wide'>片语</h1>
         <p className='relative mt-4 text-base text-stone-700 dark:text-stone-300'>不成篇的想法，也值得留一笔。</p>
-        <p className='relative mt-5 text-xs text-stone-600 dark:text-stone-300'>以下为示例，并非你的 X 推文。</p>
+        <p className='relative mt-5 text-xs text-stone-600 dark:text-stone-300'>预览 · 内容为示例</p>
       </div>
       <div className='mt-6 space-y-4 border-b border-stone-200 pb-5 dark:border-stone-700'>
         <div className='relative'>
@@ -99,5 +98,5 @@ export default function NotesPage() {
 export async function getStaticProps({ locale }) {
   const props = (await fetchGlobalAllData({ from: 'notes-preview', locale })) || {}
   delete props.allPages
-  return { props }
+  return { props: { ...props, compactNotesLayout: true } }
 }
