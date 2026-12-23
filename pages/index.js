@@ -110,8 +110,8 @@ export async function getStaticProps(req) {
   if (isBuildLifecycle) {
     // 生成robotTxt
     generateRobotsTxt(props)
-    // 生成Feed订阅
-    if (shouldGenerateRssForLocale({ locale })) {
+    // Web deployments serve live RSS. Static exports must write feed files.
+    if (process.env.EXPORT === 'true' && shouldGenerateRssForLocale({ locale })) {
       await generateRss(props)
     }
     // 生成
