@@ -1,5 +1,5 @@
 import fs from 'fs'
-import { generateRss, shouldGenerateRssForLocale } from '@/lib/utils/rss'
+import { buildRssFeeds, generateRss, shouldGenerateRssForLocale } from '@/lib/utils/rss'
 import { getPostBlocks } from '@/lib/db/SiteDataApi'
 import { formatNotionBlock } from '@/lib/db/notion/getPostBlocks'
 import { adapterNotionBlockMap } from '@/lib/utils/notion.util'
@@ -148,6 +148,29 @@ describe('generateRss', () => {
       })
     )
     expect(fs.writeFileSync).toHaveBeenCalledTimes(3)
+  })
+
+  it('builds live feeds without writing files and excludes nonpublished posts', async () => {
+    const pub = { id: 'public', type: 'Post', status: 'Published', slug: 'article/public', title: 'Public', summary: 'Summary', publishDay: '2026-12-22' }
+    const locked = { ...pub, id: 'locked', slug: 'article/locked', password: 'protected' }
+    const hidden = { ...pub, id: 'hidden', slug: 'article/hidden', status: 'Invisible' }
+    getPostBlocks.mockResolvedValue({ block: {} })
+    adapterNotionBlockMap.mockImplementation(blockMap => blockMap)
+    formatNotionBlock.mockImplementation(block => block)
+    const result = await buildRssFeeds({
+      NOTION_CONFIG: { RSS_FULL_CONTENT: true },
+      siteInfo: { title: 'site', description: 'desc', link: 'https://example.com' },
+      allPages: [pub, locked, hidden],
+      latestPosts: [pub, locked, hidden]
+    })
+    expect(result).toEqual({ xml: '<rss>ok</rss>', atomXml: '<atom>ok</atom>', json: '{"ok":true}' })
+    expect(getPostBlocks).toHaveBeenCalledTimes(1)
+    expect(getPostBlocks).toHaveBeenCalledWith('public', 'rss-content')
+    expect(addItemMock).toHaveBeenCalledTimes(2)
+    expect(addItemMock).toHaveBeenCalledWith(expect.objectContaining({ link: 'https://example.com/article/public', content: '<div>rss-content</div>' }))
+    expect(addItemMock).toHaveBeenCalledWith(expect.objectContaining({ link: 'https://example.com/article/locked', content: 'Summary' }))
+    expect(fs.writeFileSync).not.toHaveBeenCalled()
+    expect(pub.blockMap).toBeUndefined()
   })
 
   it('generates RSS only for the default locale during multi-locale builds', () => {
