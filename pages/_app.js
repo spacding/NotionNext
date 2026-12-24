@@ -83,13 +83,18 @@ const MyApp = ({ Component, pageProps }) => {
   )
 
   const enableClerk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+  const page = (
+    <>
+      <SEO {...pageProps} />
+      <Component {...pageProps} />
+    </>
+  )
   const content = (
     <AppErrorBoundary>
       <GlobalContextProvider {...pageProps}>
-        <GLayout {...pageProps}>
-          <SEO {...pageProps} />
-          <Component {...pageProps} />
-        </GLayout>
+        {pageProps?.compactNotesLayout && typeof Component.getLayout === 'function'
+          ? Component.getLayout(page, pageProps)
+          : <GLayout {...pageProps}>{page}</GLayout>}
         <PWAInstaller NOTION_CONFIG={pageProps?.NOTION_CONFIG} />
         <ExternalPlugins {...pageProps} />
       </GlobalContextProvider>

@@ -53,6 +53,19 @@ export default function NavBar(props) {
     links = customMenu
   }
 
+  // Preview only: place the short-notes entry immediately after the existing
+  // archive group, without changing the production Notion menu.
+  const notesMenu = { id: 'rixi-notes', name: '只言片语', href: '/notes' }
+  if (!links.some(link => (link.href || link.url) === notesMenu.href)) {
+    const archiveIndex = links.findIndex(link =>
+      (link.name || link.title) === '往期整理' ||
+      (link.href || link.url) === '/archive' ||
+      link.subMenus?.some(sub => (sub.href || sub.url) === '/archive')
+    )
+    const insertAt = archiveIndex >= 0 ? archiveIndex + 1 : 0
+    links = [...links.slice(0, insertAt), notesMenu, ...links.slice(insertAt)]
+  }
+
   return (
     <header className='sticky top-0 z-50 bg-white dark:bg-slate-800 border-b-4 border-[#0284c7] px-4 py-2 shadow-[0px_4px_0px_0px_rgba(2,132,199,0.2)] relative'>
       <div className='max-w-6xl mx-auto flex items-center gap-2'>
