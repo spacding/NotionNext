@@ -6,7 +6,7 @@ export default function RecommendPosts({ recommendPosts }) {
   return (
     <div className='mt-6'>
       <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-4 border-b-[3px] border-[#fde68a] pb-2 inline-block'>
-        You might also like
+        你可能感兴趣
       </h3>
       <div className='grid grid-cols-1 md:grid-cols-2 gap-3 mt-3'>
         {recommendPosts.map(post => (

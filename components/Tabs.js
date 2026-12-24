@@ -6,7 +6,7 @@ import { siteConfig } from '@/lib/config'
  * @param {*} param0
  * @returns
  */
-const Tabs = ({ className, children }) => {
+const Tabs = ({ className, children, singleTabLabel }) => {
   const [currentTab, setCurrentTab] = useState(0);
 
   const validChildren = children.filter(c => c);
@@ -17,13 +17,13 @@ const Tabs = ({ className, children }) => {
 
   return (
     <div className={`mb-5 duration-200 ${className}`}>
-      {!(validChildren.length === 1 && siteConfig('COMMENT_HIDE_SINGLE_TAB')) && (
+      {!(validChildren.length === 1 && !singleTabLabel && siteConfig('COMMENT_HIDE_SINGLE_TAB')) && (
         <ul className="flex justify-center space-x-5 pb-4 dark:text-gray-400 text-gray-600 overflow-auto">
           {validChildren.map((item, index) => (
             <li key={index}
               className={`${currentTab === index ? 'font-black border-b-2 border-red-600 text-red-600 animate__animated animate__jello' : 'font-extralight cursor-pointer'} text-sm font-sans`}
               onClick={() => setCurrentTab(index)}>
-              {item.key}
+              {validChildren.length === 1 && singleTabLabel ? singleTabLabel : item.key}
             </li>
           ))}
         </ul>

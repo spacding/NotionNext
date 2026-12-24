@@ -218,7 +218,7 @@ const LayoutSlug = props => {
           )}
 
           <div className='mt-8'>
-            <Comment frontMatter={post} />
+            <Comment frontMatter={post} singleTabLabel='欢迎一起交流～' />
           </div>
         </article>
       )}
