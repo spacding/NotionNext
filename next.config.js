@@ -251,7 +251,7 @@ const nextConfig = {
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;"
   },
 
-  // 默认将feed重定向至 /public/rss/feed.xml
+  // Keep the canonical subscription URL; non-export builds serve it via the API.
   redirects: process.env.EXPORT
     ? undefined
     : () => {
@@ -301,27 +301,19 @@ const nextConfig = {
         )
       }
 
-      return [
-        ...langsRewrites,
-        // RSS fallback: when static file doesn't exist, route to API
-        {
-          source: '/rss/feed.xml',
-          destination: '/api/rss'
-        },
-        {
-          source: '/rss/atom.xml',
-          destination: '/api/rss?format=atom'
-        },
-        {
-          source: '/rss/feed.json',
-          destination: '/api/rss?format=json'
-        },
-        // 伪静态重写
-        {
-          source: '/:path*.html',
-          destination: '/:path*'
-        }
-      ]
+      return {
+        // Live feed wins even if an older local build left a static file.
+        beforeFiles: [
+          { source: '/rss/feed.xml', destination: '/api/rss' },
+          { source: '/rss/atom.xml', destination: '/api/rss?format=atom' },
+          { source: '/rss/feed.json', destination: '/api/rss?format=json' }
+        ],
+        afterFiles: [
+          ...langsRewrites,
+          { source: '/:path*.html', destination: '/:path*' }
+        ],
+        fallback: []
+      }
     },
   headers: process.env.EXPORT
     ? undefined

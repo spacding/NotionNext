@@ -1,6 +1,7 @@
 import Head from 'next/head'
 import { useState } from 'react'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
+import { LayoutBase as NotesLayout } from '@/themes/xuhome'
 
 // Clearly labeled preview copy. Replace with approved posts, never a raw X archive.
 const NOTES = [
@@ -95,8 +96,20 @@ export default function NotesPage() {
   )
 }
 
+// Opt out of the app's dynamic theme loader on this preview route. A single
+// statically imported layout owns both its navigation and its footer.
+NotesPage.getLayout = (page, pageProps) => (
+  <NotesLayout {...pageProps} compactNotesLayout>{page}</NotesLayout>
+)
+
 export async function getStaticProps({ locale }) {
   const props = (await fetchGlobalAllData({ from: 'notes-preview', locale })) || {}
   delete props.allPages
-  return { props: { ...props, compactNotesLayout: true } }
+  return {
+    props: {
+      ...props,
+      compactNotesLayout: true,
+      NOTION_CONFIG: { ...props.NOTION_CONFIG, THEME: 'xuhome', THEME_SWITCH: false }
+    }
+  }
 }
