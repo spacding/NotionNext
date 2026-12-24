@@ -14,7 +14,7 @@ import Artalk from './Artalk'
  * @param {*} param0
  * @returns
  */
-const Comment = ({ frontMatter, className }) => {
+const Comment = ({ frontMatter, className, singleTabLabel }) => {
   const router = useRouter()
   const [shouldLoad, setShouldLoad] = useState(false)
   const commentRef = useRef(null)
@@ -103,13 +103,13 @@ const Comment = ({ frontMatter, className }) => {
       {/* 延迟加载评论区 */}
       {!shouldLoad && (
         <div className='text-center'>
-          Loading...
+          {singleTabLabel ? '加载中…' : 'Loading...'}
           <i className='fas fa-spinner animate-spin text-3xl ' />
         </div>
       )}
 
       {shouldLoad && (
-        <Tabs>
+        <Tabs singleTabLabel={singleTabLabel}>
           {isCommentProviderEnabled(COMMENT_ARTALK_SERVER) && (
             <div key='Artalk'>
               <Artalk />
