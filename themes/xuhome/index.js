@@ -186,8 +186,6 @@ const LayoutSlug = props => {
 
       {!lock && post && (
         <article>
-          {post.type === 'Post' && <ArticleInfo post={post} />}
-
           {post?.pageCover && (
             <div className='w-full mb-8'>
               <div
@@ -197,7 +195,7 @@ const LayoutSlug = props => {
             </div>
           )}
 
-          {post.type !== 'Post' && <ArticleInfo post={post} />}
+          <ArticleInfo post={post} />
 
           <div
             id='article-wrapper'
