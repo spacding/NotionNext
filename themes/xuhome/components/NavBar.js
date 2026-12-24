@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Image from 'next/image'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import SmartLink from '@/components/SmartLink'
@@ -57,13 +58,18 @@ export default function NavBar(props) {
       <div className='max-w-6xl mx-auto flex items-center gap-2'>
         <SmartLink
           href='/'
+          aria-label={siteConfig('TITLE') || 'Home'}
           className='flex items-center gap-2 text-[#0284c7] hover:opacity-80 transition-opacity shrink-0 no-underline'
         >
-          <span className='w-8 h-8 flex items-center justify-center bg-[#fde68a] border-2 border-[#0284c7] font-black text-lg transform -skew-x-12 shadow-[2px_2px_0px_0px_#0284c7]'>
-            <span className='transform skew-x-12'>
-              {siteConfig('TITLE')?.charAt(0) || 'X'}
-            </span>
-          </span>
+          <Image
+            src='/rixi-logo.png'
+            alt=''
+            width={36}
+            height={36}
+            priority
+            unoptimized
+            className='w-9 h-9 shrink-0 rounded-sm object-contain'
+          />
           <span className='font-black uppercase tracking-widest text-sm hidden sm:inline'>
             {siteConfig('TITLE')}
           </span>

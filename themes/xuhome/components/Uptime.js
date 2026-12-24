@@ -32,7 +32,7 @@ export default function Uptime() {
         {title}
       </h3>
 
-      <div className='grid grid-cols-4 gap-2 text-center'>
+      <div className='grid grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] gap-1.5 text-center'>
         {[
           { value: time.days, label: 'D' },
           { value: time.hours, label: 'H' },
@@ -41,12 +41,13 @@ export default function Uptime() {
         ].map((item, i) => (
           <div
             key={i}
-            className='border-2 border-[#0284c7] rounded-sm shadow-[1px_1px_0px_0px_#0284c7] bg-[#fde68a] py-2'
+            className='border-2 border-[#0284c7] rounded-sm shadow-[1px_1px_0px_0px_#0284c7] bg-[#fde68a] min-w-0 py-2'
+            style={{ color: 'var(--xuhome-on-accent)' }}
           >
-            <div className='text-xl font-black text-[#0284c7] tabular-nums leading-none'>
+            <div className='font-mono text-base font-black tabular-nums leading-none break-all'>
               {String(item.value).padStart(2, '0')}
             </div>
-            <div className='text-[10px] font-black text-[#0284c7]/60 uppercase mt-0.5'>
+            <div className='text-[10px] font-black uppercase mt-1 opacity-75'>
               {item.label}
             </div>
           </div>
