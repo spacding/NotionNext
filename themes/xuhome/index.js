@@ -35,7 +35,8 @@ const AlgoliaSearchModal = dynamic(
 )
 
 const LayoutBase = props => {
-  const { children } = props
+  const { children, post } = props
+  const isArticle = post?.type === 'Post'
   const { fullWidth } = useGlobal()
   const showSidebar = !fullWidth && siteConfig('XUHOME_SIDEBAR', false, CONFIG)
   const bgImage = siteConfig('XUHOME_BG_IMAGE', null, CONFIG)
@@ -63,12 +64,14 @@ const LayoutBase = props => {
       <div className='relative z-10'>
         <NavBar {...props} />
 
-        <div className='max-w-6xl mx-auto px-4 md:px-6 pt-6 pb-4'>
-          <Header {...props} />
-        </div>
+        {!isArticle && (
+          <div className='max-w-6xl mx-auto px-4 md:px-6 pt-6 pb-4'>
+            <Header {...props} />
+          </div>
+        )}
 
         <div
-          className='max-w-6xl mx-auto px-4 md:px-6'
+          className={`max-w-6xl mx-auto px-4 md:px-6${isArticle ? ' pt-6' : ''}`}
           style={{ minHeight: 'calc(100vh - 200px)' }}
         >
           <div className='flex flex-col lg:flex-row gap-8'>
@@ -183,6 +186,8 @@ const LayoutSlug = props => {
 
       {!lock && post && (
         <article>
+          {post.type === 'Post' && <ArticleInfo post={post} />}
+
           {post?.pageCover && (
             <div className='w-full mb-8'>
               <div
@@ -192,7 +197,7 @@ const LayoutSlug = props => {
             </div>
           )}
 
-          <ArticleInfo post={post} />
+          {post.type !== 'Post' && <ArticleInfo post={post} />}
 
           <div
             id='article-wrapper'
