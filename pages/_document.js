@@ -9,12 +9,27 @@ const isLocalFontAwesome = BLOG.FONT_AWESOME?.startsWith(
 // 预先设置深色模式的脚本内容
 const darkModeScript = `
 (function() {
-  const darkMode = localStorage.getItem('darkMode')
+  let darkMode = null
+  try { darkMode = localStorage.getItem('darkMode') } catch {}
 
   const prefersDark =
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
 
   const defaultAppearance = '${BLOG.APPEARANCE || 'auto'}'
+
+  const params = new URLSearchParams(window.location.search)
+  const theme = params.get('theme') || '${BLOG.THEME}'
+  if (theme === 'xuhome') {
+    let saved = null
+    try { saved = localStorage.getItem('rixi-appearance') } catch {}
+    const modes = ['system', 'light', 'dark']
+    const urlMode = params.get('mode')
+    const preference = modes.includes(urlMode) ? urlMode : modes.includes(saved) ? saved : 'system'
+    const dark = preference === 'dark' || (preference === 'system' && prefersDark)
+    document.documentElement.classList.toggle('dark', dark)
+    document.documentElement.classList.toggle('light', !dark)
+    return
+  }
 
   let shouldBeDark = darkMode === 'true' || darkMode === 'dark'
 
