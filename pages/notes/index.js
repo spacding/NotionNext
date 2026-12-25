@@ -1,5 +1,5 @@
 import Head from 'next/head'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import { LayoutBase as NotesLayout } from '@/themes/xuhome'
 
@@ -15,10 +15,26 @@ const INITIAL_LIMIT = 12
 export default function NotesPage() {
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(INITIAL_LIMIT)
+  const [feed, setFeed] = useState({ mode: 'example', posts: NOTES })
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/x-auth/notes', { cache: 'no-store' })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (cancelled || !data || data.mode === 'example') return
+        if (data.mode === 'live' && Array.isArray(data.posts)) {
+          setFeed({ mode: 'live', posts: data.posts, syncedAt: data.syncedAt })
+        } else {
+          setFeed({ mode: 'pending', posts: [] })
+        }
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [])
   const keyword = query.trim().toLowerCase()
-  const matching = NOTES.filter(note =>
+  const matching = feed.posts.filter(note =>
     [note.text, note.date].some(value => value.toLowerCase().includes(keyword))
-  ).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+  ).sort((a, b) => (b.createdAt || b.date).localeCompare(a.createdAt || a.date) || b.id.localeCompare(a.id))
   const visible = matching.slice(0, limit)
 
   function reset() {
@@ -36,7 +52,7 @@ export default function NotesPage() {
         <span aria-hidden='true' className='pointer-events-none absolute -right-8 -top-20 font-serif text-[14rem] leading-none text-amber-900/[0.06] dark:text-amber-100/10 sm:right-4'>汐</span>
         <h1 id='notes-title' className='relative font-serif text-4xl sm:text-5xl font-semibold tracking-wide'>只言片语</h1>
         <p className='relative mt-4 text-base text-stone-700 dark:text-stone-300'>不成篇的想法，也值得留一笔。</p>
-        <p className='relative mt-5 text-xs text-stone-600 dark:text-stone-300'>预览 · 内容为示例</p>
+        <p className='relative mt-5 text-xs text-stone-600 dark:text-stone-300'>{feed.mode === 'live' ? '来自 @sunmrcln0l 的公开原创推文' : feed.mode === 'pending' ? '正在等待 X 同步' : '预览 · 内容为示例'}</p>
       </div>
       <div className='mt-6 space-y-4 border-b border-stone-200 pb-5 dark:border-stone-700'>
         <div className='relative'>
