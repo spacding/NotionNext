@@ -1,6 +1,9 @@
 import { authorizeUrl, equal, HANDLE, MAX_POSTS, normalizePosts, open, random, seal, SITE } from '../../../lib/rixi-notes/x-core.mjs'
 import { active, exchange, owner, readAuth, readPosts, recent, saveAuth, savePosts } from '../../../lib/rixi-notes/x-server'
 
+import { mirrorPhotos, readPhoto, prunePhotos } from '../../../lib/rixi-notes/photo-server'
+import { visiblePhoto, MAX_PHOTO_BYTES } from '../../../lib/rixi-notes/photo-core.mjs'
+
 const COOKIE = '__Host-rixi-x-pkce'
 const TEN_MINUTES = 600000
 const COOKIE_OPTIONS = 'Path=/; HttpOnly; Secure; SameSite=Lax'
@@ -48,8 +51,15 @@ async function sync() {
       await saveAuth(state, etag)
     }
     if (await owner(state.accessToken) !== state.ownerId) throw new Error('Owner changed')
-    const posts = normalizePosts(await recent(state.accessToken, state.ownerId), state.ownerId)
+    const result = await recent(state.accessToken, state.ownerId)
+    let posts = normalizePosts(result.data, state.ownerId)
+    if (result.photos) {
+      try { posts = await mirrorPhotos(posts, result.data, result.media, (await readPosts())?.value) } catch { console.warn('[rixi-x] photo mirror unavailable') }
+    }
     await savePosts({ syncedAt: new Date().toISOString(), posts })
+    if (result.photos) {
+      try { await prunePhotos(posts) } catch { console.warn('[rixi-x] photo cleanup deferred') }
+    }
     return { state: 'synced', count: posts.length }
   } catch (err) {
     // Fail closed if account visibility or authentication cannot be confirmed.
@@ -60,6 +70,21 @@ async function sync() {
 export default async function handler(req, res) {
   security(res)
   const action = req.query.action
+  if (action === 'photo') {
+    if (!method(req, res, ['GET'])) return
+    if (!active()) return res.status(404).end()
+    try {
+      const photo = visiblePhoto((await readPosts())?.value, req.query.key)
+      if (!photo) return res.status(404).end()
+      const file = await readPhoto(photo.key)
+      if (!file || file.statusCode !== 200 || !file.stream) return res.status(404).end()
+      const body = Buffer.from(await new Response(file.stream).arrayBuffer())
+      if (body.length > MAX_PHOTO_BYTES) return res.status(404).end()
+      res.setHeader('Content-Type', photo.contentType)
+      res.setHeader('Cache-Control','public, max-age=120, s-maxage=300')
+      return res.status(200).end(body)
+    } catch { return res.status(404).end() }
+  }
   if (action === 'notes') {
     if (!method(req, res, ['GET'])) return
     if (!active()) return res.status(200).json({ mode: 'example' })
