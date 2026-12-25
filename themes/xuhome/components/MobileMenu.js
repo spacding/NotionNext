@@ -13,6 +13,7 @@ function MenuItem({ link, onClose }) {
         onClick={onClose}
       >
         <div className='block w-full px-4 py-2.5 border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-700 font-black text-sm text-[#0284c7] uppercase tracking-wider hover:bg-[#fde68a] text-center transition-colors'>
+          {link.icon && <i aria-hidden='true' className={`${link.icon} mr-1`} />}
           {link.name || link.title}
         </div>
       </SmartLink>
@@ -25,6 +26,7 @@ function MenuItem({ link, onClose }) {
         onClick={() => setOpen(!open)}
         className='block w-full px-4 py-2.5 border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-700 font-black text-sm text-[#0284c7] uppercase tracking-wider hover:bg-[#fde68a] text-center transition-colors'
       >
+        {link.icon && <i aria-hidden='true' className={`${link.icon} mr-1`} />}
         {link.name || link.title}
         <span
           className={`inline-block ml-2 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
