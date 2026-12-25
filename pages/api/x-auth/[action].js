@@ -34,15 +34,17 @@ function method(req, res, allowed) {
   res.status(405).end()
   return false
 }
-async function sync() {
+async function sync({ backfill = false } = {}) {
   const saved = await readAuth()
   if (!saved) return { state: 'not-authorized' }
   let state = saved.value
   let etag = saved.etag
   const now = Date.now()
-  // A conditional lease gates concurrent or duplicate jobs. No API call on retries that day.
-  if (state.lastAttempt && new Date(state.lastAttempt).toISOString().slice(0, 10) === new Date(now).toISOString().slice(0, 10)) return { state: 'already-attempted' }
-  state = { ...state, lastAttempt: now }
+  // Separate one-time lease for the owner's explicitly requested photo backfill.
+  // It never resets or bypasses the normal daily cron's lease.
+  if (backfill && state.mediaBackfillAttempt) return { state: 'already-attempted' }
+  if (!backfill && state.lastAttempt && new Date(state.lastAttempt).toISOString().slice(0, 10) === new Date(now).toISOString().slice(0, 10)) return { state: 'already-attempted' }
+  state = { ...state, ...(backfill ? { mediaBackfillAttempt: now } : { lastAttempt: now }) }
   etag = (await saveAuth(state, etag)).etag
   try {
     if (state.expiresAt < now + 120000) {
@@ -60,10 +62,12 @@ async function sync() {
     if (result.photos) {
       try { await prunePhotos(posts) } catch { console.warn('[rixi-x] photo cleanup deferred') }
     }
-    return { state: 'synced', count: posts.length }
+    return { state: 'synced', count: posts.length, photoCount: posts.reduce((n,p) => n + (p.photos?.length || 0), 0) }
   } catch (err) {
     // Fail closed if account visibility or authentication cannot be confirmed.
-    await savePosts({ syncedAt: null, posts: [] })
+    // A transient backfill failure should not erase the already-valid daily snapshot.
+    // A verified owner mismatch or protected-account result must still be hidden.
+    if (!backfill || err?.message === 'Not the public owner account' || err?.message === 'Owner changed') await savePosts({ syncedAt: null, posts: [] })
     throw err
   }
 }
@@ -150,6 +154,14 @@ export default async function handler(req, res) {
         status = '首次同步未成功，后续将在定时运行时重试。'
       }
       return html(res, 200, '已完成 @' + HANDLE + ' 的只读授权。' + status + '<a href="/notes">返回只言片语</a>')
+    }
+    if (action === 'photo-backfill') {
+      if (!method(req, res, ['POST'])) return
+      if (process.env.X_MEDIA_ENABLED !== '1' || Date.now() >= Date.parse('2026-12-25T16:00:00Z') || !process.env.X_MEDIA_BACKFILL_SECRET ||
+        !equal(req.headers.authorization, 'Bearer ' + process.env.X_MEDIA_BACKFILL_SECRET)) return res.status(401).end()
+      stage = 'photo-backfill'
+      const result = await sync({ backfill: true })
+      return res.status(200).json(result)
     }
     if (action === 'sync') {
       if (!method(req, res, ['GET'])) return
