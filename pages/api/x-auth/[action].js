@@ -9,7 +9,7 @@ function security(res) {
   res.setHeader('Referrer-Policy', 'no-referrer')
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Robots-Tag', 'noindex, nofollow')
-  res.setHeader('Content-Security-Policy', "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+  res.setHeader('Content-Security-Policy', "default-src 'none'; form-action 'self' https://x.com; frame-ancestors 'none'; base-uri 'none'")
 }
 function html(res, status, message) {
   return res.status(status).setHeader('Content-Type', 'text/html; charset=utf-8').send(
