@@ -167,16 +167,27 @@ const LayoutSearch = props => {
   )
 }
 
+// Group this theme's existing month buckets into years without changing other themes.
+function groupArchiveByYear(archivePosts = {}) {
+  const years = new Map()
+  for (const [month, posts] of Object.entries(archivePosts).sort(([a], [b]) => b.localeCompare(a))) {
+    const year = /^\d{4}(?:-|$)/.test(month) ? month.slice(0, 4) : month
+    if (!years.has(year)) years.set(year, [])
+    years.get(year).push(...posts)
+  }
+  return [...years.entries()]
+}
+
 const LayoutArchive = props => {
-  const { archivePosts } = props
+  const yearlyPosts = groupArchiveByYear(props.archivePosts)
 
   return (
     <div>
-      {Object.keys(archivePosts).map(archiveTitle => (
+      {yearlyPosts.map(([year, posts]) => (
         <BlogArchiveItem
-          key={archiveTitle}
-          archiveTitle={archiveTitle}
-          archivePosts={archivePosts[archiveTitle]}
+          key={year}
+          archiveTitle={year}
+          archivePosts={posts}
         />
       ))}
     </div>
