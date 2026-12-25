@@ -36,7 +36,8 @@ const AlgoliaSearchModal = dynamic(
 
 const LayoutBase = props => {
   const { children, post, compactNotesLayout = false } = props
-  const isArticle = post?.type === 'Post'
+  const isHome = useRouter().pathname === '/'
+  const showSiteHeader = isHome && post?.type !== 'Post' && !compactNotesLayout
   const { fullWidth } = useGlobal()
   const showSidebar =
     !compactNotesLayout && !fullWidth && siteConfig('XUHOME_SIDEBAR', false, CONFIG)
@@ -65,14 +66,14 @@ const LayoutBase = props => {
       <div className='relative z-10'>
         <NavBar {...props} />
 
-        {!isArticle && !compactNotesLayout && (
+        {showSiteHeader && (
           <div className='max-w-6xl mx-auto px-4 md:px-6 pt-6 pb-4'>
             <Header {...props} />
           </div>
         )}
 
         <div
-          className={`max-w-6xl mx-auto px-4 md:px-6${isArticle || compactNotesLayout ? ' pt-6' : ''}`}
+          className={`max-w-6xl mx-auto px-4 md:px-6${showSiteHeader ? '' : ' pt-6'}`}
           style={compactNotesLayout ? undefined : { minHeight: 'calc(100vh - 200px)' }}
         >
           <div className='flex flex-col lg:flex-row gap-8'>
