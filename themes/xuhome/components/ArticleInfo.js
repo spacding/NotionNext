@@ -33,6 +33,16 @@ export default function ArticleInfo({ post }) {
             </span>
           </SmartLink>
         ))}
+        {post.type === 'Post' && (
+          <a
+            href='https://x.com/sunmrcln0l'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='ml-auto shrink-0 whitespace-nowrap text-xs md:text-sm font-black text-[#0284c7] hover:underline focus-visible:underline'
+          >
+            @Sunmrc
+          </a>
+        )}
       </div>
     </div>
   )
