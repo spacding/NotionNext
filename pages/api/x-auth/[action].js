@@ -71,7 +71,13 @@ export default async function handler(req, res) {
     }
   }
   // No private state or X requests from Preview or in an unconfigured deployment.
-  if (!active()) return html(res, 503, '同步尚未启用。')
+  if (!active()) {
+    if (action === 'sync') {
+      if (!method(req, res, ['GET'])) return
+      return res.status(200).json({ state: 'disabled' })
+    }
+    return html(res, 503, '同步尚未启用。')
+  }
   try {
     if (action === 'start') {
       if (!method(req, res, ['GET','POST'])) return
@@ -87,7 +93,12 @@ export default async function handler(req, res) {
     if (action === 'callback') {
       if (!method(req, res, ['GET'])) return
       clear(res)
-      const payload = open(req.cookies[COOKIE] || '', process.env.X_NOTES_KEY)
+      let payload
+      try {
+        payload = open(req.cookies[COOKIE] || '', process.env.X_NOTES_KEY)
+      } catch {
+        return html(res, 400, '授权状态无效，请重新开始。')
+      }
       if (Date.now() - payload.at > TEN_MINUTES || payload.at > Date.now() ||
         !equal(payload.state, req.query.state) || typeof req.query.code !== 'string') return html(res, 400, '授权状态无效，请重新开始。')
       if (await readAuth()) return html(res, 409, '账号已授权。')
@@ -95,7 +106,15 @@ export default async function handler(req, res) {
       const ownerId = await owner(tokens.accessToken)
       await saveAuth({ ...tokens, ownerId })
       await savePosts({ syncedAt: null, posts: [] })
-      return html(res, 200, '已完成 @' + HANDLE + ' 的只读授权。下一次定时运行将同步公开原创推文。<a href="/notes">返回只言片语</a>')
+      // Perform the first bounded sync after the owner grants read-only access.
+      let status = '下一次定时运行将同步公开原创推文。'
+      try {
+        const result = await sync()
+        if (result.state === 'synced') status = '已完成首次同步，共 ' + result.count + ' 条公开原创推文。'
+      } catch {
+        status = '首次同步未成功，后续将在定时运行时重试。'
+      }
+      return html(res, 200, '已完成 @' + HANDLE + ' 的只读授权。' + status + '<a href="/notes">返回只言片语</a>')
     }
     if (action === 'sync') {
       if (!method(req, res, ['GET'])) return
