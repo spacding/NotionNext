@@ -81,6 +81,7 @@ export default async function handler(req, res) {
     }
     return html(res, 503, '同步尚未启用。')
   }
+  let stage = 'request'
   try {
     if (action === 'start') {
       if (!method(req, res, ['GET','POST'])) return
@@ -88,6 +89,7 @@ export default async function handler(req, res) {
       if (req.method === 'GET') return form(res)
       if (req.headers.origin !== SITE) return html(res, 403, '授权来源无效，请重新打开授权页面后重试。')
       if (!equal(typeof req.body?.setup === 'string' ? req.body.setup.trim() : null, process.env.X_SETUP_CODE)) return html(res, 403, '授权密码错误，请核对设置码。')
+      stage = 'storage-read'
       if (await readAuth()) return html(res, 409, '账号已经授权；如需重新授权，请先由站长停用并清理旧授权。')
       const state = random()
       const verifier = random()
@@ -105,17 +107,21 @@ export default async function handler(req, res) {
       }
       if (Date.now() - payload.at > TEN_MINUTES || payload.at > Date.now() ||
         !equal(payload.state, req.query.state) || typeof req.query.code !== 'string') return html(res, 400, '授权状态无效，请重新开始。')
+      stage = 'storage-read'
       if (await readAuth()) return html(res, 409, '账号已授权。')
+      stage = 'token-exchange'
       const tokens = await exchange({ grant_type: 'authorization_code', code: req.query.code, code_verifier: payload.verifier })
+      stage = 'account-check'
       const ownerId = await owner(tokens.accessToken)
+      stage = 'storage-write'
       await saveAuth({ ...tokens, ownerId })
-      await savePosts({ syncedAt: null, posts: [] })
       // Perform the first bounded sync after the owner grants read-only access.
       let status = '下一次定时运行将同步公开原创推文。'
       try {
         const result = await sync()
         if (result.state === 'synced') status = '已完成首次同步，共 ' + result.count + ' 条公开原创推文。'
-      } catch {
+      } catch (err) {
+        console.warn('[rixi-x] initial-sync', Number.isInteger(err?.status) ? err.status : 0)
         status = '首次同步未成功，后续将在定时运行时重试。'
       }
       return html(res, 200, '已完成 @' + HANDLE + ' 的只读授权。' + status + '<a href="/notes">返回只言片语</a>')
@@ -123,11 +129,21 @@ export default async function handler(req, res) {
     if (action === 'sync') {
       if (!method(req, res, ['GET'])) return
       if (!process.env.CRON_SECRET || !equal(req.headers.authorization, 'Bearer ' + process.env.CRON_SECRET)) return res.status(401).end()
+      stage = 'sync'
       const result = await sync()
       return res.status(200).json(result)
     }
     return res.status(404).end()
-  } catch {
-    return html(res, 502, '暂时无法完成该操作，请联系站长检查配置。')
+  } catch (err) {
+    const status = Number.isInteger(err?.status) ? err.status : 0
+    console.warn('[rixi-x] authorization diagnostic', stage, status)
+    const reason = {
+      'token-exchange': 'X 令牌交换失败，请检查应用 OAuth 2.0 配置。',
+      'account-check': 'X 账号验证失败，请确认登录的是站长指定的公开账号。',
+      'storage-read': '私有存储读取失败。',
+      'storage-write': '私有存储保存失败。',
+      'sync': '同步暂时失败。'
+    }[stage] || '暂时无法完成该操作。'
+    return html(res, 502, reason + '（诊断：' + stage + (status ? ' / HTTP ' + status : '') + '）')
   }
 }
