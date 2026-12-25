@@ -11,6 +11,8 @@ export default function SideBar(props) {
   const { locale } = useGlobal()
   const router = useRouter()
   const currentKeyword = router.query.keyword || ''
+  const isArticle = post?.type === 'Post'
+  const showToc = !props.lock && post?.toc?.length > (isArticle ? 0 : 2)
 
   const handleSearch = e => {
     if (e.key === 'Enter' && e.target.value) {
@@ -22,6 +24,7 @@ export default function SideBar(props) {
 
   return (
     <div className='space-y-6'>
+      {!isArticle && (
       <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
         <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
           {locale.NAV.SEARCH}
@@ -35,13 +38,14 @@ export default function SideBar(props) {
           className='w-full border-[3px] border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] px-3 py-2 font-extrabold text-sm outline-none bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400'
         />
       </div>
+      )}
 
-      {post?.toc && post?.toc.length > 2 && (
+      {showToc && (
         <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
           <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
             {locale.COMMON.TABLE_OF_CONTENTS}
           </h3>
-          <nav className='space-y-1'>
+          <nav className={isArticle ? 'space-y-1 max-h-[calc(100vh-11rem)] overflow-y-auto overscroll-contain break-words' : 'space-y-1'}>
             {post.toc.map(item => (
               <a
                 key={item.id}
@@ -56,7 +60,7 @@ export default function SideBar(props) {
         </div>
       )}
 
-      {categoryOptions?.length > 0 && (
+      {!isArticle && categoryOptions?.length > 0 && (
         <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
           <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
             {locale.COMMON.CATEGORY}
@@ -78,7 +82,7 @@ export default function SideBar(props) {
         </div>
       )}
 
-      {tagOptions?.length > 0 && (
+      {!isArticle && tagOptions?.length > 0 && (
         <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
           <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
             {locale.COMMON.TAGS}
@@ -102,10 +106,10 @@ export default function SideBar(props) {
         </div>
       )}
 
-      <Announcement post={notice} />
-      <Uptime />
+      {!isArticle && <Announcement post={notice} />}
+      {!isArticle && <Uptime />}
 
-      {latestPosts?.length > 0 && (
+      {!isArticle && latestPosts?.length > 0 && (
         <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
           <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
             {locale.COMMON.LATEST_POSTS}

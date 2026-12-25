@@ -39,8 +39,10 @@ const LayoutBase = props => {
   const isHome = useRouter().pathname === '/'
   const showSiteHeader = isHome && post?.type !== 'Post' && !compactNotesLayout
   const { fullWidth } = useGlobal()
+  const isArticle = post?.type === 'Post'
   const showSidebar =
-    !compactNotesLayout && !fullWidth && siteConfig('XUHOME_SIDEBAR', false, CONFIG)
+    !compactNotesLayout && !fullWidth && siteConfig('XUHOME_SIDEBAR', false, CONFIG) &&
+    (!isArticle || (!props.lock && post?.toc?.length > 0))
   const bgImage = siteConfig('XUHOME_BG_IMAGE', null, CONFIG)
 
   return (
@@ -83,7 +85,7 @@ const LayoutBase = props => {
 
             {showSidebar && (
               <aside className='w-60 shrink-0 hidden lg:block'>
-                <div className='top-24'>
+                <div className={isArticle ? 'sticky top-24' : 'top-24'}>
                   <SideBar {...props} />
                 </div>
               </aside>
