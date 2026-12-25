@@ -17,6 +17,9 @@ function html(res, status, message) {
   )
 }
 function form(res) {
+  // no-referrer makes browser form POSTs serialize Origin as null.
+  // Preserve the same-origin CSRF check; reveal only the origin on redirects.
+  res.setHeader('Referrer-Policy', 'strict-origin')
   return html(res, 200, '仅限站长授权公开原创推文。<form method="post"><label>设置密码 <input type="password" name="setup" required autocomplete="off"></label> <button type="submit">授权 X 只读访问</button></form>')
 }
 function clear(res) {
@@ -83,7 +86,8 @@ export default async function handler(req, res) {
       if (!method(req, res, ['GET','POST'])) return
       if (!process.env.X_SETUP_CODE) return html(res, 503, '尚未配置站长授权。')
       if (req.method === 'GET') return form(res)
-      if (req.headers.origin !== SITE || !equal(req.body?.setup, process.env.X_SETUP_CODE)) return html(res, 403, '授权密码错误。')
+      if (req.headers.origin !== SITE) return html(res, 403, '授权来源无效，请重新打开授权页面后重试。')
+      if (!equal(typeof req.body?.setup === 'string' ? req.body.setup.trim() : null, process.env.X_SETUP_CODE)) return html(res, 403, '授权密码错误，请核对设置码。')
       if (await readAuth()) return html(res, 409, '账号已经授权；如需重新授权，请先由站长停用并清理旧授权。')
       const state = random()
       const verifier = random()
