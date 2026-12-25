@@ -11,7 +11,8 @@ const NOTES = [
   { id: 'blank-space', date: '2026-11-29', text: '以前总觉得留白是没做完。现在觉得，知道哪里不用再加东西，也是一种完成。' }
 ]
 const INITIAL_LIMIT = 12
-const PREVIEW_PHOTOS = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview' ? [{ key:'logo',src:'/rixi-logo.png',alt:'图片布局示例（非 X 推文附件）' }, { key:'avatar',src:'/avatar.png',alt:'图片布局示例（非 X 推文附件）' }] : []
+const IS_PREVIEW = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview'
+const PREVIEW_PHOTOS = IS_PREVIEW ? [{ key:'logo',src:'/rixi-logo.png',alt:'图片布局示例（非 X 推文附件）' }, { key:'avatar',src:'/avatar.png',alt:'图片布局示例（非 X 推文附件）' }] : []
 
 function PhotoGrid({ photos }) {
   if (!Array.isArray(photos) || !photos.length) return null
@@ -25,20 +26,27 @@ function PhotoGrid({ photos }) {
 export default function NotesPage() {
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(INITIAL_LIMIT)
-  const [feed, setFeed] = useState({ mode: 'example', posts: NOTES })
+  const [feed, setFeed] = useState(() => IS_PREVIEW ? { mode: 'example', posts: NOTES } : { mode: 'loading', posts: [] })
   useEffect(() => {
     let cancelled = false
     fetch('/api/x-auth/notes', { cache: 'no-store' })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
-        if (cancelled || !data || data.mode === 'example') return
+        if (cancelled) return
+        if (!data) {
+          if (!IS_PREVIEW) setFeed({ mode: 'unavailable', posts: [] })
+          return
+        }
+        if (data.mode === 'example' && IS_PREVIEW) return
         if (data.mode === 'live' && Array.isArray(data.posts)) {
           setFeed({ mode: 'live', posts: data.posts, syncedAt: data.syncedAt })
         } else {
           setFeed({ mode: 'pending', posts: [] })
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!cancelled && !IS_PREVIEW) setFeed({ mode: 'unavailable', posts: [] })
+      })
     return () => { cancelled = true }
   }, [])
   const keyword = query.trim().toLowerCase()
@@ -62,7 +70,7 @@ export default function NotesPage() {
         <span aria-hidden='true' className='pointer-events-none absolute -right-8 -top-20 font-serif text-[14rem] leading-none text-amber-900/[0.06] dark:text-amber-100/10 sm:right-4'>汐</span>
         <h1 id='notes-title' className='relative font-serif text-4xl sm:text-5xl font-semibold tracking-wide'>只言片语</h1>
         <p className='relative mt-4 text-base text-stone-700 dark:text-stone-300'>不成篇的想法，也值得留一笔。</p>
-        <p className='relative mt-5 text-xs text-stone-600 dark:text-stone-300'>{feed.mode === 'live' ? '来自 @sunmrcln0l 的公开原创推文' : feed.mode === 'pending' ? '正在等待 X 同步' : '预览 · 内容为示例'}</p>
+        <p className='relative mt-5 text-xs text-stone-600 dark:text-stone-300'>{feed.mode === 'live' ? '来自 @sunmrcln0l 的公开原创推文' : feed.mode === 'loading' ? '正在加载片语…' : feed.mode === 'unavailable' ? '片语暂时无法加载，请稍后刷新' : feed.mode === 'pending' ? '正在等待 X 同步' : '预览 · 内容为示例'}</p>
       </div>
       <div className='mt-6 space-y-4 border-b border-stone-200 pb-5 dark:border-stone-700'>
         <div className='relative'>
@@ -76,7 +84,7 @@ export default function NotesPage() {
             className='w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base outline-none focus:ring-2 focus:ring-amber-700 dark:border-stone-600 dark:bg-stone-900'
           />
         </div>
-        <p className='text-xs text-stone-600 dark:text-stone-300' role='status'>共 {matching.length} 条片语</p>
+        <p className='text-xs text-stone-600 dark:text-stone-300' role='status'>{feed.mode === 'loading' ? '正在加载…' : `共 ${matching.length} 条片语`}</p>
       </div>
       {visible.length ? (
         <ol className='mt-1 divide-y divide-stone-200 dark:divide-stone-700'>
@@ -99,8 +107,8 @@ export default function NotesPage() {
         </ol>
       ) : (
         <div className='py-12 text-center text-stone-600 dark:text-stone-300'>
-          <p>没有找到符合条件的片语。</p>
-          <button type='button' className='mt-3 underline underline-offset-4' onClick={reset}>清除筛选</button>
+          <p>{feed.mode === 'loading' ? '正在加载真实推文…' : feed.mode === 'unavailable' ? '暂时无法获取片语，请稍后刷新。' : feed.mode === 'pending' ? '等待下一次同步。' : '没有找到符合条件的片语。'}</p>
+          {query && <button type='button' className='mt-3 underline underline-offset-4' onClick={reset}>清除筛选</button>}
         </div>
       )}
       {visible.length < matching.length && (
