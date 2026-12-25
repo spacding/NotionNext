@@ -11,6 +11,16 @@ const NOTES = [
   { id: 'blank-space', date: '2026-11-29', text: '以前总觉得留白是没做完。现在觉得，知道哪里不用再加东西，也是一种完成。' }
 ]
 const INITIAL_LIMIT = 12
+const PREVIEW_PHOTOS = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview' ? [{ key:'logo',src:'/rixi-logo.png',alt:'图片布局示例（非 X 推文附件）' }, { key:'avatar',src:'/avatar.png',alt:'图片布局示例（非 X 推文附件）' }] : []
+
+function PhotoGrid({ photos }) {
+  if (!Array.isArray(photos) || !photos.length) return null
+  return <div className={photos.length === 1 ? 'mt-3 max-w-lg' : 'mt-3 grid max-w-lg grid-cols-2 gap-2'}>
+    {photos.map(photo => <a key={photo.key} href={photo.src} target='_blank' rel='noopener noreferrer' aria-label={photo.alt || '查看大图'} className='block overflow-hidden rounded-xl border border-stone-200 dark:border-stone-700 focus:ring-2 focus:ring-amber-700'>
+      <img src={photo.src} alt={photo.alt || '推文图片'} loading='lazy' decoding='async' className={'block w-full ' + (photos.length === 1 ? 'max-h-[640px] object-contain' : 'aspect-square object-cover')} width={photo.width} height={photo.height} />
+    </a>)}
+  </div>
+}
 
 export default function NotesPage() {
   const [query, setQuery] = useState('')
@@ -78,6 +88,7 @@ export default function NotesPage() {
                 </div>
                 <div className='min-w-0'>
                   <p className='whitespace-pre-wrap break-words text-base leading-8'>{note.text}</p>
+                  <PhotoGrid photos={note.photos || (feed.mode === 'example' && note.id === 'desk-light' ? PREVIEW_PHOTOS : [])} />
                   {note.sourceUrl && (
                     <a href={note.sourceUrl} target='_blank' rel='noopener noreferrer' className='mt-2 inline-block text-xs text-stone-600 underline underline-offset-4 dark:text-stone-300'>查看 X 原文 ↗</a>
                   )}
