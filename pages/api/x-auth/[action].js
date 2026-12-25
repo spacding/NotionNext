@@ -35,7 +35,9 @@ function method(req, res, allowed) {
   return false
 }
 async function sync({ backfill = false } = {}) {
-  const saved = await readAuth()
+  let step = 'read-auth'
+  let saved
+  try { saved = await readAuth() } catch (err) { console.warn('[rixi-x] sync stage', step, Number.isInteger(err?.status) ? err.status : 0); throw err }
   if (!saved) return { state: 'not-authorized' }
   let state = saved.value
   let etag = saved.etag
@@ -45,25 +47,32 @@ async function sync({ backfill = false } = {}) {
   if (backfill && state.mediaBackfillAttempt) return { state: 'already-attempted' }
   if (!backfill && state.lastAttempt && new Date(state.lastAttempt).toISOString().slice(0, 10) === new Date(now).toISOString().slice(0, 10)) return { state: 'already-attempted' }
   state = { ...state, ...(backfill ? { mediaBackfillAttempt: now } : { lastAttempt: now }) }
-  etag = (await saveAuth(state, etag)).etag
+  step = 'lease'
+  try { etag = (await saveAuth(state, etag)).etag } catch (err) { console.warn('[rixi-x] sync stage', step, Number.isInteger(err?.status) ? err.status : 0); throw err }
   try {
+    step = 'refresh'
     if (state.expiresAt < now + 120000) {
       const tokens = await exchange({ grant_type: 'refresh_token', refresh_token: state.refreshToken })
       state = { ...state, ...tokens }
       await saveAuth(state, etag)
     }
+    step = 'owner'
     if (await owner(state.accessToken) !== state.ownerId) throw new Error('Owner changed')
+    step = 'timeline'
     const result = await recent(state.accessToken, state.ownerId)
+    step = 'normalize'
     let posts = normalizePosts(result.data, state.ownerId)
     if (result.photos) {
       try { posts = await mirrorPhotos(posts, result.data, result.media, (await readPosts())?.value) } catch { console.warn('[rixi-x] photo mirror unavailable') }
     }
+    step = 'save-snapshot'
     await savePosts({ syncedAt: new Date().toISOString(), posts })
     if (result.photos) {
       try { await prunePhotos(posts) } catch { console.warn('[rixi-x] photo cleanup deferred') }
     }
     return { state: 'synced', count: posts.length, photoCount: posts.reduce((n,p) => n + (p.photos?.length || 0), 0) }
   } catch (err) {
+    console.warn('[rixi-x] sync stage', step, Number.isInteger(err?.status) ? err.status : 0, err?.message === 'X returned partial results' ? 'partial-results' : 'failed')
     // Fail closed if account visibility or authentication cannot be confirmed.
     // A transient backfill failure should not erase the already-valid daily snapshot.
     // A verified owner mismatch or protected-account result must still be hidden.
