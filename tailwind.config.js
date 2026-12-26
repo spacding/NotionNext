@@ -27,6 +27,8 @@ module.exports = {
       padding: '16px'
     },
     extend: {
+      // Keep text utilities, including shared and responsive controls, readable.
+      fontSize: { xs: ['0.875rem', { lineHeight: '1.25rem' }] },
       colors: {
         day: {
           DEFAULT: BLOG.BACKGROUND_LIGHT || '#ffffff'

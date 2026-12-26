@@ -12,7 +12,7 @@ function MenuItem({ link, onClose }) {
         className='no-underline'
         onClick={onClose}
       >
-        <div className='block w-full px-4 py-2.5 border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-700 font-black text-sm text-[#0284c7] uppercase tracking-wider hover:bg-[#fde68a] text-center transition-colors'>
+        <div className='block w-full px-4 py-2.5 border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-700 font-black text-base text-[#0284c7] uppercase tracking-wider hover:bg-[#fde68a] text-center transition-colors'>
           {link.icon && <i aria-hidden='true' className={`${link.icon} mr-1`} />}
           {link.name || link.title}
         </div>
@@ -24,7 +24,7 @@ function MenuItem({ link, onClose }) {
     <div>
       <button
         onClick={() => setOpen(!open)}
-        className='block w-full px-4 py-2.5 border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-700 font-black text-sm text-[#0284c7] uppercase tracking-wider hover:bg-[#fde68a] text-center transition-colors'
+        className='block w-full px-4 py-2.5 border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-700 font-black text-base text-[#0284c7] uppercase tracking-wider hover:bg-[#fde68a] text-center transition-colors'
       >
         {link.icon && <i aria-hidden='true' className={`${link.icon} mr-1`} />}
         {link.name || link.title}
@@ -45,7 +45,7 @@ function MenuItem({ link, onClose }) {
             className='no-underline'
             onClick={onClose}
           >
-            <div className='block w-full px-3 py-2 border-2 border-[#0284c7] rounded-sm shadow-[1px_1px_0px_0px_#0284c7] bg-[#faf8f5] dark:bg-slate-600 font-bold text-xs text-[#0284c7] uppercase tracking-wider hover:bg-[#fde68a] text-center transition-colors'>
+            <div className='block w-full px-3 py-2 border-2 border-[#0284c7] rounded-sm shadow-[1px_1px_0px_0px_#0284c7] bg-[#faf8f5] dark:bg-slate-600 font-bold text-sm text-[#0284c7] uppercase tracking-wider hover:bg-[#fde68a] text-center transition-colors'>
               {sub.name || sub.title}
             </div>
           </SmartLink>

@@ -26,7 +26,7 @@ export default function SideBar(props) {
     <div className='space-y-6'>
       {!isArticle && (
       <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
-        <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
+        <h3 className='font-black text-sm text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
           {locale.NAV.SEARCH}
         </h3>
         <input
@@ -42,7 +42,7 @@ export default function SideBar(props) {
 
       {showToc && (
         <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
-          <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
+          <h3 className='font-black text-sm text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
             {locale.COMMON.TABLE_OF_CONTENTS}
           </h3>
           <nav className={isArticle ? 'space-y-1 max-h-[calc(100vh-11rem)] overflow-y-auto overscroll-contain break-words' : 'space-y-1'}>
@@ -50,7 +50,7 @@ export default function SideBar(props) {
               <a
                 key={item.id}
                 href={`#${uuidToId(item.id)}`}
-                className='block text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-0.5'
+                className='block text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-0.5'
                 style={{ paddingLeft: `${(item.indentLevel || 0) * 12 + 4}px` }}
               >
                 {item.text}
@@ -62,7 +62,7 @@ export default function SideBar(props) {
 
       {!isArticle && categoryOptions?.length > 0 && (
         <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
-          <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
+          <h3 className='font-black text-sm text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
             {locale.COMMON.CATEGORY}
           </h3>
           <div className='space-y-1'>
@@ -72,7 +72,7 @@ export default function SideBar(props) {
                 href={`/category/${cat.name}`}
                 className='no-underline'
               >
-                <div className='flex justify-between text-xs font-extrabold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-1.5 px-1 border-l-[3px] border-transparent hover:border-[#fde68a] transition-all'>
+                <div className='flex justify-between text-sm font-extrabold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-1.5 px-1 border-l-[3px] border-transparent hover:border-[#fde68a] transition-all'>
                   <span>{cat.name}</span>
                   <span className='tabular-nums'>{cat.count}</span>
                 </div>
@@ -84,7 +84,7 @@ export default function SideBar(props) {
 
       {!isArticle && tagOptions?.length > 0 && (
         <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
-          <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
+          <h3 className='font-black text-sm text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
             {locale.COMMON.TAGS}
           </h3>
           <div className='flex flex-wrap gap-1.5'>
@@ -94,7 +94,7 @@ export default function SideBar(props) {
                 href={`/tag/${encodeURIComponent(tag.name)}`}
                 className='max-w-full no-underline'
               >
-                <span className='inline-flex max-w-full items-center gap-1 border-2 border-[#0284c7] rounded-sm shadow-[1px_1px_0px_0px_#0284c7] px-2 py-1 text-xs font-black uppercase tracking-wider text-[#0284c7] bg-[#ffffff] dark:bg-slate-700 hover:bg-[#fde68a] transition-colors'>
+                <span className='inline-flex max-w-full items-center gap-1 border-2 border-[#0284c7] rounded-sm shadow-[1px_1px_0px_0px_#0284c7] px-2 py-1 text-sm font-black uppercase tracking-wider text-[#0284c7] bg-[#ffffff] dark:bg-slate-700 hover:bg-[#fde68a] transition-colors'>
                   <span className='min-w-0 break-words'>{tag.name}</span>
                   {typeof tag.count === 'number' && (
                     <span className='shrink-0 tabular-nums opacity-80'>{tag.count}</span>
@@ -111,7 +111,7 @@ export default function SideBar(props) {
 
       {!isArticle && latestPosts?.length > 0 && (
         <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
-          <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
+          <h3 className='font-black text-sm text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
             {locale.COMMON.LATEST_POSTS}
           </h3>
           <div className='space-y-1'>
@@ -121,7 +121,7 @@ export default function SideBar(props) {
                 href={`/${p.slug}`}
                 className='no-underline'
               >
-                <div className='text-xs font-extrabold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-1 truncate transition-colors'>
+                <div className='text-sm font-extrabold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-1 truncate transition-colors'>
                   {p.title}
                 </div>
               </SmartLink>

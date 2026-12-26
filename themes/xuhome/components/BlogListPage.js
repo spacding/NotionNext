@@ -35,7 +35,7 @@ export default function BlogListPage(props) {
           }}
           className={`no-underline ${showPrev ? '' : 'pointer-events-none opacity-30'}`}
         >
-          <span className='inline-block border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 px-4 py-2 font-black text-sm text-[#0284c7] uppercase tracking-wider hover:bg-[#0ea5e9] hover:text-white active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all'>
+          <span className='inline-block border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 px-4 py-2 font-black text-[15px] text-[#0284c7] uppercase tracking-wider hover:bg-[#0ea5e9] hover:text-white active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all'>
             {'\u2190'} 上一页
           </span>
         </SmartLink>
@@ -51,7 +51,7 @@ export default function BlogListPage(props) {
           }}
           className={`no-underline ${showNext ? '' : 'pointer-events-none opacity-30'}`}
         >
-          <span className='inline-block border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 px-4 py-2 font-black text-sm text-[#0284c7] uppercase tracking-wider hover:bg-[#0ea5e9] hover:text-white active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all'>
+          <span className='inline-block border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 px-4 py-2 font-black text-[15px] text-[#0284c7] uppercase tracking-wider hover:bg-[#0ea5e9] hover:text-white active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all'>
             下一页 {'\u2192'}
           </span>
         </SmartLink>
