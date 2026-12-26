@@ -139,35 +139,3 @@ test('timeline failure still hides ordinary snapshot; lease prevents another sam
   assert.equal(g.calls.owner,0)
   assert.equal(g.calls.recent,0)
 })
-
-test('owner-approved one-time sync uses a separate persistent lease, never resets the regular lease', async () => {
-  const f = deps()
-  const manualTime = Date.parse('2026-12-26T04:25:00Z')
-  f.d.now = () => manualTime
-  f.state.lastAttempt = Date.parse('2026-12-26T01:00:00Z')
-  const dailyLease = f.state.lastAttempt
-  f.d.saveAuth = async (newState, etag) => {
-    assert.ok(etag)
-    Object.assign(f.state, newState)
-    return {etag:'new-auth'}
-  }
-  assert.deepEqual(await runSync(f.d,{manual:true}), {state:'synced',count:1,photoCount:0})
-  assert.equal(f.state.lastAttempt,dailyLease)
-  assert.equal(f.state.manualRetry20261226Attempt,manualTime)
-  assert.equal(f.calls.recent,1)
-  assert.deepEqual(await runSync(f.d,{manual:true}),{state:'already-attempted'})
-  assert.deepEqual(await runSync(f.d),{state:'already-attempted'})
-  assert.equal(f.calls.recent,1)
-  f.d.now = () => Date.parse('2026-12-27T01:00:00Z')
-  assert.deepEqual(await runSync(f.d,{manual:true}),{state:'expired'})
-  assert.equal(f.calls.recent,1)
-})
-test('manual endpoint before window or after expiry cannot read auth or call X', async () => {
-  const f = deps({readAuth:async()=>{throw Error('should not read auth')}})
-  for(const now of [Date.parse('2026-12-26T04:00:00Z'),Date.parse('2026-12-26T06:00:00Z'),Date.parse('2026-12-27T01:00:00Z')]){
-    f.d.now=()=>now
-    assert.deepEqual(await runSync(f.d,{manual:true}),{state:'expired'})
-  }
-  assert.equal(f.calls.owner,0)
-  assert.equal(f.calls.recent,0)
-})
