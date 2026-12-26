@@ -62,7 +62,7 @@ export default function SideBar(props) {
 
       {!isArticle && categoryOptions?.length > 0 && (
         <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
-          <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
+          <h3 className='font-black text-sm text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
             {locale.COMMON.CATEGORY}
           </h3>
           <div className='space-y-1'>
@@ -72,7 +72,7 @@ export default function SideBar(props) {
                 href={`/category/${cat.name}`}
                 className='no-underline'
               >
-                <div className='flex justify-between text-xs font-extrabold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-1.5 px-1 border-l-[3px] border-transparent hover:border-[#fde68a] transition-all'>
+                <div className='flex justify-between text-sm font-extrabold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-1.5 px-1 border-l-[3px] border-transparent hover:border-[#fde68a] transition-all'>
                   <span>{cat.name}</span>
                   <span className='tabular-nums'>{cat.count}</span>
                 </div>
@@ -111,7 +111,7 @@ export default function SideBar(props) {
 
       {!isArticle && latestPosts?.length > 0 && (
         <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-4'>
-          <h3 className='font-black text-xs text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
+          <h3 className='font-black text-sm text-[#0284c7] uppercase tracking-wider mb-3 border-b-2 border-[#fde68a] pb-2'>
             {locale.COMMON.LATEST_POSTS}
           </h3>
           <div className='space-y-1'>
@@ -121,7 +121,7 @@ export default function SideBar(props) {
                 href={`/${p.slug}`}
                 className='no-underline'
               >
-                <div className='text-xs font-extrabold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-1 truncate transition-colors'>
+                <div className='text-sm font-extrabold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-1 truncate transition-colors'>
                   {p.title}
                 </div>
               </SmartLink>

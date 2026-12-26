@@ -38,3 +38,15 @@ test('site name next to logo is 16px and remains on one line', () => {
   const source = fs.readFileSync(new URL('../../themes/xuhome/components/NavBar.js', import.meta.url), 'utf8')
   assert.match(source, /tracking-widest text-base whitespace-nowrap/)
 })
+
+test('category and latest post labels are larger, and each share action has an accessible icon', () => {
+  const read = n => fs.readFileSync(new URL('../../themes/xuhome/components/' + n + '.js', import.meta.url), 'utf8')
+  const sidebar = read('SideBar')
+  assert.match(sidebar, /text-sm text-\[#0284c7\][^']*'>\s*\{locale.COMMON.CATEGORY\}/)
+  assert.match(sidebar, /text-sm text-\[#0284c7\][^']*'>\s*\{locale.COMMON.LATEST_POSTS\}/)
+  assert.match(sidebar, /flex justify-between text-sm font-extrabold/)
+  assert.match(sidebar, /text-sm font-extrabold[^']*py-1 truncate/)
+  const share = read('ShareBar')
+  assert.match(share, /fas fa-link' aria-hidden='true' \/>\s*复制链接/)
+  assert.match(share, /fas fa-share-alt' aria-hidden='true' \/>\s*分享/)
+})
