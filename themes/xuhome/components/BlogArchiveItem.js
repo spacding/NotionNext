@@ -14,7 +14,7 @@ export default function BlogArchiveItem({ archiveTitle, archivePosts }) {
             className='no-underline group block'
           >
             <div className='border-2 border-[#0284c7] rounded-sm shadow-[3px_3px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-3 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_0px_#0284c7] active:shadow-[1px_1px_0px_0px_#0284c7] transition-all flex items-baseline gap-3 sm:gap-4'>
-              <span className='text-xs font-black text-slate-500 dark:text-slate-400 font-mono shrink-0 whitespace-nowrap tracking-normal min-w-[10ch] tabular-nums'>
+              <span className='text-sm font-black text-slate-500 dark:text-slate-400 font-mono shrink-0 whitespace-nowrap tracking-normal min-w-[10ch] tabular-nums'>
                 {post.date?.start_date?.slice(0, 10) || ''}
               </span>
               <span className='rixi-reading-title text-base font-extrabold text-slate-800 dark:text-slate-200 group-hover:text-[#0284c7] transition-colors min-w-0 break-words'>

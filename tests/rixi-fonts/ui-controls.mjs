@@ -55,3 +55,8 @@ test('friend-links navigation uses a two-person icon without changing its destin
   const source = fs.readFileSync(new URL('../../themes/xuhome/components/NavBar.js', import.meta.url), 'utf8')
   assert.match(source, /\{ \.\.\.link, icon: 'fas fa-user-friends' \}/)
 })
+
+test('archive date uses 14px and never wraps', () => {
+  const source = fs.readFileSync(new URL('../../themes/xuhome/components/BlogArchiveItem.js', import.meta.url), 'utf8')
+  assert.match(source, /text-sm font-black[^']*shrink-0 whitespace-nowrap[^']*tabular-nums/)
+})
