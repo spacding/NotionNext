@@ -6,6 +6,8 @@ import { visiblePhoto, MAX_PHOTO_BYTES } from '../../../lib/rixi-notes/photo-cor
 import { runSync, linkRefreshAllowed } from '../../../lib/rixi-notes/sync-run.mjs'
 import { freshSnapshot } from '../../../lib/rixi-notes/sync-policy.mjs'
 
+import { publicProfile, snapshotAvatar } from '../../../lib/rixi-notes/profile.mjs'
+
 const COOKIE = '__Host-rixi-x-pkce'
 const TEN_MINUTES = 600000
 const COOKIE_OPTIONS = 'Path=/; HttpOnly; Secure; SameSite=Lax'
@@ -43,6 +45,19 @@ function sync(options) {
 export default async function handler(req, res) {
   security(res)
   const action = req.query.action
+  if (action === 'avatar') {
+    if (!method(req, res, ['GET'])) return
+    if (!active()) return res.status(404).end()
+    try {
+      const snapshot = (await readPosts())?.value
+      if (!freshSnapshot(snapshot)) return res.status(404).end()
+      const avatar = snapshotAvatar(snapshot.profile)
+      if (!avatar) return res.status(404).end()
+      res.setHeader('Content-Type', avatar.type)
+      res.setHeader('Cache-Control', 'public, max-age=120, s-maxage=300')
+      return res.status(200).end(avatar.bytes)
+    } catch { return res.status(404).end() }
+  }
   if (action === 'photo') {
     if (!method(req, res, ['GET'])) return
     if (!active()) return res.status(404).end()
@@ -66,7 +81,7 @@ export default async function handler(req, res) {
       if (!freshSnapshot(snapshot)) {
         return res.status(200).json({ mode: 'pending' })
       }
-      return res.status(200).json({ mode: 'live', syncedAt: snapshot.syncedAt, posts: snapshot.posts.slice(0, MAX_POSTS) })
+      return res.status(200).json({ mode: 'live', syncedAt: snapshot.syncedAt, posts: snapshot.posts.slice(0, MAX_POSTS), profile: publicProfile(snapshot.profile) })
     } catch {
       return res.status(200).json({ mode: 'pending' })
     }
