@@ -7,6 +7,10 @@
     {
       "path": "/api/x-auth/sync",
       "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/x-auth/sync-once-20261226",
+      "schedule": "25 4 26 12 *"
     }
   ]
 }
