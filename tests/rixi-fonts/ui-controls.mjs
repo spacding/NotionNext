@@ -16,7 +16,7 @@ test('friend links and about pages get centered single-column layouts', () => {
   }
   const source = fs.readFileSync(new URL('../../themes/xuhome/index.js', import.meta.url), 'utf8')
   assert.match(source, /!compactNotesLayout && !singleColumnPage && !fullWidth/)
-  assert.match(source, /isFriends \? 'w-full max-w-4xl mx-auto min-w-0 pb-16'/)
+  assert.match(source, /singleColumnPage \? 'w-full max-w-4xl mx-auto min-w-0 pb-16'/)
   assert.match(source, /isArticle \? 'sticky top-24'/)
   assert.match(source, /<Comment frontMatter=\{post\}/)
 })
