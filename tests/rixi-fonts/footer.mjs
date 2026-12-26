@@ -10,3 +10,10 @@ test('phone footer is two centered lines with attribution, desktop keeps full in
   assert.match(source, /<AnalyticsBusuanzi \/>/)
   assert.match(source, /text-sm font-black/)
 })
+
+test('copyright preserves Sunmrc casing and continues to update the year', () => {
+  assert.match(source, /\? 'Sunmrc' : configuredAuthor/)
+  assert.match(source, /new Date\(\).getFullYear\(\)/)
+  assert.match(source, /\{author\}/)
+  assert.doesNotMatch(source, /uppercase tracking-wider/)
+})
