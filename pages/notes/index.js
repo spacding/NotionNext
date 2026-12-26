@@ -18,9 +18,44 @@ const IS_PREVIEW = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview'
 const PREVIEW_PHOTOS = IS_PREVIEW ? [{ key:'logo',src:'/rixi-logo.png',alt:'图片布局示例（非 X 推文附件）' }, { key:'avatar',src:'/avatar.png',alt:'图片布局示例（非 X 推文附件）' }] : []
 
 function XIcon() {
-  return <svg viewBox='0 0 24 24' className='h-[18px] w-[18px]' fill='currentColor' aria-hidden='true' focusable='false'>
+  return <svg viewBox='0 0 24 24' className='h-4 w-4 shrink-0' fill='currentColor' aria-hidden='true' focusable='false'>
                         <path d='M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932zm-1.29 19.49h2.039L6.488 3.24H4.3z' />
                       </svg>
+}
+
+const PROFILE_URL = 'https://x.com/sunmrcln0l'
+const DEFAULT_PROFILE = { name: 'Sunmrc', avatarUrl: '/rixi-logo.png' }
+const ACTION_BASE = 'inline-flex min-h-11 items-center gap-1.5 rounded-md tabular-nums hover:text-[color:var(--xuhome-console-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xuhome-console-primary)]'
+
+function NoteAuthor({ profile, date }) {
+  return (
+    <div className='mb-3 flex min-w-0 flex-wrap items-center gap-2 text-sm'>
+      <a href={PROFILE_URL} target='_blank' rel='noopener noreferrer' className='inline-flex min-w-0 items-center gap-2 font-semibold hover:text-[color:var(--xuhome-console-primary)] focus-visible:ring-2 focus-visible:ring-[var(--xuhome-console-primary)]' aria-label={profile.name + ' 的 X 主页'}>
+        <img src={profile.avatarUrl} alt='' width={24} height={24} className='h-6 w-6 shrink-0 rounded-full object-cover' onError={event => { if (event.currentTarget.getAttribute('src') !== DEFAULT_PROFILE.avatarUrl) event.currentTarget.src = DEFAULT_PROFILE.avatarUrl }} />
+        <span className='break-words'>{profile.name}</span>
+      </a>
+      <span aria-hidden='true' className='text-[color:var(--xuhome-console-text-secondary)]'>·</span>
+      <time dateTime={date} className='whitespace-nowrap tabular-nums text-[color:var(--xuhome-console-text-secondary)]'>{date}</time>
+    </div>
+  )
+}
+
+function NoteActions({ note, example }) {
+  return (
+    <div className='mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[color:var(--xuhome-console-text-secondary)]'>
+      {[['likes', '喜欢', 'fas fa-heart'], ['replies', '评论', 'fas fa-comment'], ['bookmarks', '书签', 'fas fa-bookmark']].map(([key, label, icon]) => {
+        const count = metricText(note.metrics?.[key])
+        const content = <><span className='inline-flex h-4 w-4 shrink-0 items-center justify-center text-base leading-none'><i className={icon} aria-hidden='true' /></span>{count}</>
+        const description = label + '：' + (count === '—' ? '待同步' : count)
+        return note.sourceUrl
+          ? <a key={key} href={note.sourceUrl} target='_blank' rel='noopener noreferrer' className={ACTION_BASE} title={description + ' · 在 X 查看'} aria-label={description + '，在 X 查看原文（新标签页）'}>{content}</a>
+          : <span key={key} className='inline-flex min-h-11 items-center gap-1.5 tabular-nums' title={description} aria-label={description}>{content}</span>
+      })}
+      {note.sourceUrl
+        ? <a href={note.sourceUrl} target='_blank' rel='noopener noreferrer' aria-label='查看 X 原文（新标签页）' title='查看 X 原文' className={ACTION_BASE + ' justify-center'}><XIcon /></a>
+        : example && <span title='预览示例，无原文链接' aria-hidden='true' className='inline-flex min-h-11 items-center justify-center opacity-60'><XIcon /></span>}
+    </div>
+  )
 }
 
 function PhotoGrid({ photos }) {
@@ -62,7 +97,7 @@ export default function NotesPage() {
         }
         if (data.mode === 'example' && IS_PREVIEW) return
         if (data.mode === 'live' && Array.isArray(data.posts)) {
-          setFeed({ mode: 'live', posts: data.posts, syncedAt: data.syncedAt })
+          setFeed({ mode: 'live', posts: data.posts, syncedAt: data.syncedAt, profile: data.profile })
         } else {
           setFeed({ mode: 'pending', posts: [] })
         }
@@ -72,6 +107,10 @@ export default function NotesPage() {
       })
     return () => { cancelled = true }
   }, [])
+  const profile = {
+    name: typeof feed.profile?.name === 'string' && feed.profile.name.trim() ? feed.profile.name : DEFAULT_PROFILE.name,
+    avatarUrl: feed.profile?.hasAvatar === true ? '/api/x-auth/avatar' : DEFAULT_PROFILE.avatarUrl
+  }
   const keyword = query.trim().toLowerCase()
   const matching = feed.posts.map(note => {
     const displayParts = noteDisplayParts(note.text, note.links, note.id, note.date)
@@ -117,25 +156,11 @@ export default function NotesPage() {
           {visible.map(note => (
             <li key={note.id} id={note.id} className='scroll-mt-24'>
               <article className='rounded-2xl border p-5 sm:p-6' style={{ background: 'var(--xuhome-console-card)', borderColor: 'color-mix(in srgb, var(--xuhome-console-border) 45%, transparent)', boxShadow: '0 3px 12px color-mix(in srgb, var(--xuhome-console-primary) 7%, transparent)' }}>
-                <div className='mb-3 flex flex-wrap items-center gap-2 text-sm'>
-                  <span className='h-2 w-2 shrink-0 rounded-full bg-[var(--xuhome-console-primary)]' aria-hidden='true' />
-                  <time dateTime={note.date} className='tabular-nums text-[color:var(--xuhome-console-text-secondary)]'>{note.date}</time>
-                </div>
+                <NoteAuthor profile={profile} date={note.date} />
                 <div className='min-w-0'>
                   {note.displayText && <p className='rixi-reading rixi-reading-copy whitespace-pre-wrap break-words text-base leading-8'>{note.displayParts.map((part, index) => part.href ? <a key={index} href={part.href} target='_blank' rel='noopener noreferrer' className='break-all text-[color:var(--xuhome-console-primary)] underline underline-offset-4'>{part.text}</a> : part.text)}</p>}
                   <PhotoGrid photos={note.photos || (feed.mode === 'example' && note.id === 'desk-light' ? PREVIEW_PHOTOS : [])} />
-                  <div className='mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[color:var(--xuhome-console-text-secondary)]'>
-                    {[['likes', '喜欢', 'fas fa-heart'], ['replies', '评论', 'fas fa-comment'], ['bookmarks', '书签', 'fas fa-bookmark']].map(([key, label, icon]) => {
-                      const count = metricText(note.metrics?.[key])
-                      return <span key={key} className='inline-flex items-center gap-1.5 tabular-nums' title={count === '—' ? '等待下次同步' : label} aria-label={label + '：' + (count === '—' ? '待同步' : count)}><i className={icon} aria-hidden='true' />{count}</span>
-                    })}
-                  {note.sourceUrl && (
-                    <a href={note.sourceUrl} target='_blank' rel='noopener noreferrer' aria-label='查看 X 原文（新标签页）' title='查看 X 原文' className='inline-flex h-11 w-11 items-center justify-center rounded-md text-[color:var(--xuhome-console-text-secondary)] hover:text-[color:var(--xuhome-console-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xuhome-console-primary)]'>
-                      <XIcon />
-                    </a>
-                  )}
-                  {!note.sourceUrl && feed.mode === 'example' && <span title='预览示例，无原文链接' aria-hidden='true' className='inline-flex h-11 w-11 items-center justify-center rounded-md opacity-60'><XIcon /></span>}
-                  </div>
+                  <NoteActions note={note} example={feed.mode === 'example'} />
                 </div>
               </article>
             </li>
