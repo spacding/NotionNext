@@ -23,5 +23,7 @@ test('only JPEG PNG WebP magic signatures and byte limits; no stale or unlisted 
   const snapshot = {syncedAt:new Date(now).toISOString(),posts:[{photos:[{key:'3_1',contentType:'image/jpeg'}]}]}
   assert.ok(visiblePhoto(snapshot,'3_1',now))
   assert.equal(visiblePhoto(snapshot,'3_2',now),null)
-  assert.equal(visiblePhoto(snapshot,'3_1',now+37*3600000),null)
+  assert.ok(visiblePhoto(snapshot,'3_1',now+7*86400000))
+  assert.equal(visiblePhoto(snapshot,'3_1',now+8*86400000+1),null)
+  assert.equal(visiblePhoto(snapshot,'3_1',now-1),null)
 })
