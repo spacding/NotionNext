@@ -80,3 +80,19 @@ test('notes dates retain the same YYYY-MM-DD display and search value', () => {
   assert.match(source, /\[note.displayText, note.date\]/)
   assert.ok(!source.includes("note.date.replaceAll"))
 })
+
+test('small UI text has a 14px minimum in utilities, Notion and comments', () => {
+  const read = file => fs.readFileSync(new URL('../../' + file, import.meta.url), 'utf8')
+  assert.match(read('tailwind.config.js'), /fontSize: \{ xs: \['0.875rem', \{ lineHeight: '1.25rem' \}\] \}/)
+  const files = [
+    'themes/xuhome/index.js', 'themes/xuhome/components/ArticleInfo.js',
+    'themes/xuhome/components/BlogItem.js', 'themes/xuhome/components/Footer.js',
+    'themes/xuhome/components/Uptime.js', 'themes/xuhome/components/RecommendPosts.js',
+    'pages/notes/index.js'
+  ]
+  for (const file of files) assert.doesNotMatch(read(file), /\btext-xs\b|text-\[(?:10|11|12|13)px\]/)
+  const css = read('styles/rixi-reading.css')
+  assert.match(css, /\.notion-bookmark-description[\s\S]*?font-size: 0.875rem/)
+  assert.match(css, /\.el-input__count[\s\S]*?font-size: 0.875rem/)
+  assert.match(css, /\[class~="text-\[10px\]"\][\s\S]*?\.katex \*[\s\S]*?font-size: 0.875rem/)
+})

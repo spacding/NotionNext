@@ -121,3 +121,47 @@ body:has(#theme-xuhome) {
 #theme-xuhome #twikoo .el-button {
   font-size: 0.875rem;
 }
+
+/* Minimum readable text size for the site. Tailwind's xs token is also
+   14px; explicitly cover third-party and Notion metadata which use pixel sizes. */
+#theme-xuhome :is(
+    .notion-aside-table-of-contents .notion-table-of-contents-item-indent-level-1,
+    .notion-aside-table-of-contents .notion-table-of-contents-item-indent-level-2,
+    .notion-aside-table-of-contents .notion-table-of-contents-item-indent-level-3,
+    .notion-bookmark-description, .notion-bookmark-link > div,
+    .notion-list-item-property .notion-property-date,
+    .notion-list-item-property .notion-property-created_time,
+    .notion-list-item-property .notion-property-last_edited_time,
+    .notion-list-item-property .notion-property-url,
+    .notion-google-drive-body-modified-time,
+    .notion-google-drive-body-source-domain, .notion-file-size,
+    .notion-asset-caption, .notion-small-text
+  ) {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* Cover compact labels in the dynamically loaded Twikoo / Element UI
+   widget and the browser's default small-text elements, not code or glyphs. */
+#theme-xuhome #twikoo :is(
+    .tk-nick, .tk-time, .tk-meta, .tk-extra, .tk-footer, .tk-action,
+    .tk-action-count, .tk-replies, .tk-expand, .tk-comments-no,
+    .tk-input, .tk-preview, .tk-submit, .el-button, .el-input__inner,
+    .el-textarea__inner, .el-input__count, .el-input__count-inner,
+    .el-input-group__prepend, .el-form-item__label, .el-form-item__error
+  ),
+:is(#theme-xuhome, body:has(#theme-xuhome)) small:not(:where(
+    pre *, code *, kbd *, samp *, .notion-code *, .hljs *, .code-side-panel-code *, .katex *, .fa, .fas, .far, .fab
+  )) {
+  font-size: 0.875rem;
+}
+
+/* Explicit sub-14px utility labels from shared components (if present).
+   Avoid touching dedicated code, math and icon sizing. */
+:is(#theme-xuhome, body:has(#theme-xuhome))
+  :is([class~="text-[10px]"], [class~="text-[11px]"], [class~="text-[12px]"], [class~="text-[13px]"]):not(:where(
+    pre, code, kbd, samp, pre *, code *, kbd *, samp *, .notion-code, .notion-code *, .hljs, .hljs *, .code-side-panel-code, .code-side-panel-code *, .katex, .katex *, .fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands
+  )) {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}

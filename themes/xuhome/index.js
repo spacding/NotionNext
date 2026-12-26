@@ -125,12 +125,12 @@ const LayoutPostList = props => {
   return (
     <div id='posts-wrapper'>
       {category && (
-        <div className='inline-block border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#fde68a] px-3 py-1 mb-6 font-black text-xs uppercase tracking-wider text-[#0284c7]'>
+        <div className='inline-block border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#fde68a] px-3 py-1 mb-6 font-black text-sm uppercase tracking-wider text-[#0284c7]'>
           {category}
         </div>
       )}
       {tag && (
-        <div className='inline-block border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#fde68a] px-3 py-1 mb-6 font-black text-xs uppercase tracking-wider text-[#0284c7]'>
+        <div className='inline-block border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#fde68a] px-3 py-1 mb-6 font-black text-sm uppercase tracking-wider text-[#0284c7]'>
           #{tag}
         </div>
       )}
@@ -302,7 +302,7 @@ const LayoutCategoryIndex = props => {
             <div className='rixi-reading-title font-black text-lg text-[#0284c7] group-hover:text-[#0ea5e9] transition-colors uppercase tracking-wider'>
               {category.name}
             </div>
-            <div className='font-extrabold text-xs text-slate-500 dark:text-slate-400 mt-2 tabular-nums'>
+            <div className='font-extrabold text-sm text-slate-500 dark:text-slate-400 mt-2 tabular-nums'>
               {category.count} posts
             </div>
           </div>
@@ -326,7 +326,7 @@ const LayoutTagIndex = props => {
           <span className='inline-flex items-center border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 hover:bg-[#fde68a] px-4 py-2 font-black text-[15px] text-[#0284c7] uppercase tracking-wider transition-all cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'>
             {tag.name}
             {tag.count ? (
-              <span className='ml-2 text-xs opacity-70'>{tag.count}</span>
+              <span className='ml-2 text-sm opacity-70'>{tag.count}</span>
             ) : (
               ''
             )}

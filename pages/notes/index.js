@@ -71,7 +71,7 @@ export default function NotesPage() {
         <span aria-hidden='true' className='pointer-events-none absolute -right-8 -top-20 rixi-reading text-[14rem] leading-none text-[color:var(--xuhome-console-primary)] opacity-10 sm:right-4'>汐</span>
         <h1 id='notes-title' className='relative rixi-reading-title text-4xl sm:text-5xl font-semibold tracking-wide'>只言片语</h1>
         <p className='relative mt-4 rixi-reading rixi-reading-copy text-base text-[color:var(--xuhome-console-text-secondary)]'>不成篇的想法，也值得留一笔。</p>
-        <p className='relative mt-5 text-xs text-[color:var(--xuhome-console-text-secondary)]'>{feed.mode === 'live' ? '来自 @sunmrcln0l 的公开原创推文' : feed.mode === 'loading' ? '正在加载片语…' : feed.mode === 'unavailable' ? '片语暂时无法加载，请稍后刷新' : feed.mode === 'pending' ? '正在等待 X 同步' : '预览 · 内容为示例'}</p>
+        <p className='relative mt-5 text-sm text-[color:var(--xuhome-console-text-secondary)]'>{feed.mode === 'live' ? '来自 @sunmrcln0l 的公开原创推文' : feed.mode === 'loading' ? '正在加载片语…' : feed.mode === 'unavailable' ? '片语暂时无法加载，请稍后刷新' : feed.mode === 'pending' ? '正在等待 X 同步' : '预览 · 内容为示例'}</p>
       </div>
       <div className='mt-6 space-y-3 pb-2'>
         <div className='relative'>
@@ -85,7 +85,7 @@ export default function NotesPage() {
             className='w-full rounded-xl border px-4 py-3 text-base outline-none focus:ring-2 focus:ring-[var(--xuhome-console-primary)]' style={{ borderColor: 'var(--xuhome-console-border)', background: 'var(--xuhome-console-card)' }}
           />
         </div>
-        <p className='text-xs text-[color:var(--xuhome-console-text-secondary)]' role='status'>{feed.mode === 'loading' ? '正在加载…' : `共 ${matching.length} 条片语`}</p>
+        <p className='text-sm text-[color:var(--xuhome-console-text-secondary)]' role='status'>{feed.mode === 'loading' ? '正在加载…' : `共 ${matching.length} 条片语`}</p>
       </div>
       {visible.length ? (
         <ol className='mt-4 space-y-4 sm:space-y-5'>

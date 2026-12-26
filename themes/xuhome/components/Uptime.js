@@ -47,7 +47,7 @@ export default function Uptime() {
             <div className='font-mono text-base font-black tabular-nums leading-none break-all'>
               {String(item.value).padStart(2, '0')}
             </div>
-            <div className='text-[10px] font-black uppercase mt-1 opacity-75'>
+            <div className='text-sm font-black uppercase mt-1 opacity-75'>
               {item.label}
             </div>
           </div>
