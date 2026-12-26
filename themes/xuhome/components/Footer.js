@@ -5,11 +5,14 @@ import PoweredBy from '@/components/PoweredBy'
 export default function Footer(props) {
   return (
     <footer className='border-t-4 border-[#0284c7] mt-16 bg-white dark:bg-slate-800'>
-      <div className='max-w-6xl mx-auto px-4 md:px-6 py-6 flex flex-wrap justify-between items-center text-sm font-black text-[#0284c7] uppercase tracking-wider'>
+      <div className='max-w-6xl mx-auto px-14 md:px-6 py-4 md:py-6 flex flex-col md:flex-row md:flex-wrap md:justify-between items-center gap-y-1.5 text-center md:text-left text-sm font-black text-[#0284c7] uppercase tracking-wider'>
         <span>
           {'\u00A9'} {new Date().getFullYear()} {siteConfig('AUTHOR')}
         </span>
-        <span className='text-slate-500 dark:text-slate-400 font-semibold normal-case tracking-normal flex items-center gap-x-2'>
+        <span className='md:hidden text-slate-500 dark:text-slate-400 font-semibold normal-case tracking-normal'>
+          Powered by <a href='https://github.com/notionnext-org/NotionNext' className='underline'>NotionNext</a>
+        </span>
+        <span className='hidden md:flex text-slate-500 dark:text-slate-400 font-semibold normal-case tracking-normal items-center gap-x-2'>
           <PoweredBy />
           <span className='text-slate-300 dark:text-slate-600'>|</span>
           <a
