@@ -225,22 +225,33 @@ const Style = () => {
         line-height: inherit;
       }
 
-      #theme-xuhome #notion-article h1 {
-        font-size: 1.75rem;
+      /* react-notion-x reserves HTML h1 for the page title:
+         Notion heading 1/2/3/4 render as h2/h3/h4/h5 respectively.
+         Use the Notion block classes, not the HTML heading element. */
+      #theme-xuhome #notion-article .notion-h {
         font-weight: 600;
-        margin: 1.5em 0 0.5em;
+        line-height: 1.35;
       }
-      #theme-xuhome #notion-article h2 {
-        font-size: 1.35rem;
-        font-weight: 600;
-        margin: 1.4em 0 0.4em;
+      #theme-xuhome #notion-article .notion-h1 {
+        font-size: 1.75rem;
+        margin: 1.4em 0 0.5em;
         border-bottom: 3px solid var(--xuhome-primary);
         padding-bottom: 0.3em;
       }
-      #theme-xuhome #notion-article h3 {
-        font-size: 1.15rem;
-        font-weight: 600;
-        margin: 1.2em 0 0.3em;
+      #theme-xuhome #notion-article .notion-h2 {
+        font-size: 1.5rem;
+        margin: 1.25em 0 0.4em;
+      }
+      #theme-xuhome #notion-article .notion-h3 {
+        font-size: 1.25rem;
+        margin: 1.1em 0 0.3em;
+      }
+      #theme-xuhome #notion-article .notion-h4 {
+        font-size: 1.125rem;
+        margin: 1em 0 0.3em;
+      }
+      #theme-xuhome #notion-article .notion-h-title {
+        line-height: inherit;
       }
 
       #theme-xuhome #notion-article a {
