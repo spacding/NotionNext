@@ -63,3 +63,13 @@ test('archive date uses 14px and never wraps', () => {
   const source = fs.readFileSync(new URL('../../themes/xuhome/components/BlogArchiveItem.js', import.meta.url), 'utf8')
   assert.match(source, /text-sm font-black[^']*shrink-0 whitespace-nowrap[^']*tabular-nums/)
 })
+
+test('every sidebar section heading uses the same 14px size and weight', () => {
+  const read = n => fs.readFileSync(new URL('../../themes/xuhome/components/' + n + '.js', import.meta.url), 'utf8')
+  const source = read('SideBar')
+  const titles = [...source.matchAll(/<h3 className='([^']+)'/g)]
+  assert.equal(titles.length, 5)
+  for (const [,className] of titles) assert.match(className, /font-black text-sm /)
+  assert.match(read('Uptime'), /<h3 className='font-black text-sm /)
+  assert.match(read('Announcement'), /className='font-black text-sm /)
+})
