@@ -1,18 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { isFriendsPage } from '../../themes/xuhome/layout-policy.mjs'
+import { isSingleColumnPage } from '../../themes/xuhome/layout-policy.mjs'
 
-test('only the friend links page gets a centered single-column layout', () => {
-  for (const p of ['/friends', '/friends/', '/friends?theme=xuhome', '/friends#comments']) {
-    assert.equal(isFriendsPage(undefined, p), true)
+test('friend links and about pages get centered single-column layouts', () => {
+  for (const p of ['/friends', '/friends/', '/friends?theme=xuhome', '/friends#comments', '/about', '/about/', '/about?theme=xuhome', '/about#intro']) {
+    assert.equal(isSingleColumnPage(undefined, p), true)
   }
-  assert.equal(isFriendsPage('friends', ''), true)
-  for (const p of ['/', '/archive', '/about', '/notes', '/article/friends', '/friends-other']) {
-    assert.equal(isFriendsPage(undefined, p), false)
+  assert.equal(isSingleColumnPage({ slug: 'friends' }, ''), true)
+  assert.equal(isSingleColumnPage({ slug: 'about' }, ''), true)
+  assert.equal(isSingleColumnPage({ title: '关于博主', type: 'Page' }, '/profile'), true)
+  assert.equal(isSingleColumnPage({ title: '关于博主', type: 'Post' }, '/article/about'), false)
+  for (const p of ['/', '/archive', '/notes', '/article/friends', '/friends-other']) {
+    assert.equal(isSingleColumnPage(undefined, p), false)
   }
   const source = fs.readFileSync(new URL('../../themes/xuhome/index.js', import.meta.url), 'utf8')
-  assert.match(source, /!compactNotesLayout && !isFriends && !fullWidth/)
+  assert.match(source, /!compactNotesLayout && !singleColumnPage && !fullWidth/)
   assert.match(source, /isFriends \? 'w-full max-w-4xl mx-auto min-w-0 pb-16'/)
   assert.match(source, /isArticle \? 'sticky top-24'/)
   assert.match(source, /<Comment frontMatter=\{post\}/)

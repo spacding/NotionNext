@@ -9,7 +9,7 @@ import SmartLink from '@/components/SmartLink'
 import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 import CONFIG from './config'
-import { isFriendsPage } from './layout-policy.mjs'
+import { isSingleColumnPage } from './layout-policy.mjs'
 import { Style } from './style'
 import Header from './components/Header'
 import NavBar from './components/NavBar'
@@ -39,12 +39,12 @@ const LayoutBase = props => {
   const { children, post, compactNotesLayout = false } = props
   const router = useRouter()
   const isHome = router.pathname === '/'
-  const isFriends = isFriendsPage(post?.slug, router.asPath)
+  const singleColumnPage = isSingleColumnPage(post, router.asPath)
   const showSiteHeader = isHome && post?.type !== 'Post' && !compactNotesLayout
   const { fullWidth } = useGlobal()
   const isArticle = post?.type === 'Post'
   const showSidebar =
-    !compactNotesLayout && !isFriends && !fullWidth && siteConfig('XUHOME_SIDEBAR', false, CONFIG) &&
+    !compactNotesLayout && !singleColumnPage && !fullWidth && siteConfig('XUHOME_SIDEBAR', false, CONFIG) &&
     (!isArticle || (!props.lock && post?.toc?.length > 0))
   const bgImage = siteConfig('XUHOME_BG_IMAGE', null, CONFIG)
 
@@ -82,7 +82,7 @@ const LayoutBase = props => {
           style={compactNotesLayout ? undefined : { minHeight: 'calc(100vh - 200px)' }}
         >
           <div className='flex flex-col lg:flex-row gap-8'>
-            <main className={compactNotesLayout ? 'flex-1 min-w-0 pb-8' : isFriends ? 'w-full max-w-4xl mx-auto min-w-0 pb-16' : 'flex-1 min-w-0 pb-16'}>
+            <main className={compactNotesLayout ? 'flex-1 min-w-0 pb-8' : singleColumnPage ? 'w-full max-w-4xl mx-auto min-w-0 pb-16' : 'flex-1 min-w-0 pb-16'}>
               {children}
             </main>
 
