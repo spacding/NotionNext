@@ -1,10 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-const source = fs.readFileSync(new URL('../../themes/xuhome/components/BlogItem.js', import.meta.url), 'utf8')
+const file = fs.readFileSync(new URL('../../themes/xuhome/components/BlogItem.js', import.meta.url), 'utf8')
+const source = file.slice(file.indexOf('function CoverPreview'), file.indexOf('function StandardBlogItem')) + file.slice(file.indexOf('export default function BlogItem'))
 
 test('home cards use existing cover only and vary thumbnail width by viewport', () => {
   assert.match(source, /post.pageCoverThumbnail/)
+  assert.match(source, /if \(!isHomeList\) return <StandardBlogItem/)
   assert.match(source, /\(thumbnail \|\| cover\) && <CoverPreview/)
   assert.match(source, /hidden shrink-0[^']*min-\[360px\]:block[^']*aspect-video/)
   assert.match(source, /loading='lazy'/)
