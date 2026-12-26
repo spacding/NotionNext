@@ -9,6 +9,7 @@ import dynamic from 'next/dynamic'
 import { useEffect, useId, useRef } from 'react'
 import { NotionRenderer } from 'react-notion-x'
 import OriginalityProof from './OriginalityProof'
+import RixiArticleLightbox from './RixiArticleLightbox'
 
 /**
  * 整个站点的核心组件
@@ -16,7 +17,7 @@ import OriginalityProof from './OriginalityProof'
  * @param {*} param0
  * @returns
  */
-const NotionPage = ({ post, className }) => {
+const NotionPage = ({ post, className, imageLightbox = false }) => {
   // 是否关闭数据库和画册的点击跳转
   const POST_DISABLE_GALLERY_CLICK = siteConfig('POST_DISABLE_GALLERY_CLICK')
   const POST_DISABLE_DATABASE_CLICK = siteConfig('POST_DISABLE_DATABASE_CLICK')
@@ -37,21 +38,21 @@ const NotionPage = ({ post, className }) => {
   useEffect(() => {
     // 相册视图点击禁止跳转，只能放大查看图片
     if (POST_DISABLE_GALLERY_CLICK) {
-      if (!zoomRef.current && isBrowser) {
+      if (!imageLightbox && !zoomRef.current && isBrowser) {
         zoomRef.current = mediumZoom({
           background: 'rgba(0, 0, 0, 0.2)',
           margin: getMediumZoomMargin()
         })
       }
       // 针对页面中的gallery视图，点击后是放大图片还是跳转到gallery的内部页面
-      processGalleryImg(zoomRef?.current)
+      processGalleryImg(imageLightbox ? null : zoomRef?.current)
     }
 
     // 页内数据库点击禁止跳转，只能查看
     if (POST_DISABLE_DATABASE_CLICK) {
       processDisableDatabaseUrl()
     }
-  }, [post, POST_DISABLE_GALLERY_CLICK, POST_DISABLE_DATABASE_CLICK])
+  }, [post, POST_DISABLE_GALLERY_CLICK, POST_DISABLE_DATABASE_CLICK, imageLightbox])
 
   useEffect(() => {
     const articleRoot = articleRef.current
@@ -165,6 +166,7 @@ const NotionPage = ({ post, className }) => {
       className={`mx-auto overflow-hidden ${className || ''}`}>
       <NotionRenderer
         recordMap={post?.blockMap}
+        isImageZoomable={!imageLightbox}
         mapPageUrl={mapPageUrl}
         mapImageUrl={mapImgUrl}
         components={{
@@ -180,6 +182,7 @@ const NotionPage = ({ post, className }) => {
         }}
       />
 
+      {imageLightbox && <RixiArticleLightbox key={post?.id} articleRef={articleRef} includeGallery={Boolean(POST_DISABLE_GALLERY_CLICK)} zoomWidth={IMAGE_ZOOM_IN_WIDTH} />}
       <AdEmbed />
       <OriginalityProof proof={post?.originalityProof} />
       {hasCodeBlock(post?.blockMap) && <PrismMac />}

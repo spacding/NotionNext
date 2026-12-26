@@ -14,7 +14,8 @@ function calcElapsed(since) {
 export default function Uptime() {
   const enabled = siteConfig('XUHOME_UPTIME_ENABLE', false, CONFIG)
   const since = siteConfig('XUHOME_UPTIME_SINCE', '', CONFIG)
-  const title = siteConfig('XUHOME_UPTIME_TITLE', 'Running', CONFIG)
+  const configuredTitle = siteConfig('XUHOME_UPTIME_TITLE', '已运行', CONFIG)
+  const title = /^running$/i.test(String(configuredTitle).trim()) ? '已运行' : configuredTitle
 
   const [time, setTime] = useState(() => (since ? calcElapsed(since) : null))
 
@@ -34,10 +35,10 @@ export default function Uptime() {
 
       <div className='grid grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] gap-1.5 text-center'>
         {[
-          { value: time.days, label: 'D' },
-          { value: time.hours, label: 'H' },
-          { value: time.minutes, label: 'M' },
-          { value: time.seconds, label: 'S' }
+          { value: time.days, label: '天' },
+          { value: time.hours, label: '时' },
+          { value: time.minutes, label: '分' },
+          { value: time.seconds, label: '秒' }
         ].map((item, i) => (
           <div
             key={i}
