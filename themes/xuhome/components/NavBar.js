@@ -89,7 +89,7 @@ export default function NavBar(props) {
             unoptimized
             className='w-9 h-9 shrink-0 rounded-sm object-contain'
           />
-          <span className='font-black uppercase tracking-widest text-sm whitespace-nowrap'>
+          <span className='font-black uppercase tracking-widest text-base whitespace-nowrap'>
             {siteConfig('TITLE') || '日汐博客'}
           </span>
         </SmartLink>

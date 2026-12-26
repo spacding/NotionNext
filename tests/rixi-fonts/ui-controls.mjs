@@ -33,3 +33,8 @@ test('desktop TOC labels are 14px and preserve scrolling/indentation', () => {
   assert.match(source, /overflow-y-auto overscroll-contain/)
   assert.match(source, /item.indentLevel/)
 })
+
+test('site name next to logo is 16px and remains on one line', () => {
+  const source = fs.readFileSync(new URL('../../themes/xuhome/components/NavBar.js', import.meta.url), 'utf8')
+  assert.match(source, /tracking-widest text-base whitespace-nowrap/)
+})
