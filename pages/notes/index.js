@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import { LayoutBase as NotesLayout } from '@/themes/xuhome'
 import { noteDisplayText } from '@/lib/rixi-notes/note-display.mjs'
+import RixiImageLightbox from '@/components/RixiImageLightbox'
 
 // Clearly labeled preview copy. Replace with approved posts, never a raw X archive.
 const NOTES = [
@@ -16,12 +17,26 @@ const IS_PREVIEW = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview'
 const PREVIEW_PHOTOS = IS_PREVIEW ? [{ key:'logo',src:'/rixi-logo.png',alt:'图片布局示例（非 X 推文附件）' }, { key:'avatar',src:'/avatar.png',alt:'图片布局示例（非 X 推文附件）' }] : []
 
 function PhotoGrid({ photos }) {
+  const [selection, setSelection] = useState(null)
   if (!Array.isArray(photos) || !photos.length) return null
-  return <div className={photos.length === 1 ? 'mt-3 max-w-lg' : 'mt-3 grid max-w-lg grid-cols-2 gap-2'}>
-    {photos.map(photo => <a key={photo.key} href={photo.src} target='_blank' rel='noopener noreferrer' aria-label={photo.alt || '查看大图'} className='block overflow-hidden rounded-xl border border-[var(--xuhome-console-border)] focus:ring-2 focus:ring-[var(--xuhome-console-primary)]'>
-      <img src={photo.src} alt={photo.alt || '推文图片'} loading='lazy' decoding='async' className={'block w-full ' + (photos.length === 1 ? 'max-h-[640px] object-contain' : 'aspect-square object-cover')} width={photo.width} height={photo.height} />
-    </a>)}
-  </div>
+  return (
+    <>
+      <div className={photos.length === 1 ? 'mt-3 max-w-lg' : 'mt-3 grid max-w-lg grid-cols-2 gap-2'}>
+        {photos.map((photo, index) => (
+          <button
+            key={photo.key}
+            type='button'
+            onClick={event => setSelection({ photos, initialIndex: index, trigger: event.currentTarget })}
+            aria-label={`查看第 ${index + 1} 张图片：${photo.alt || '推文图片'}`}
+            className='block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--xuhome-console-border)] focus:ring-2 focus:ring-[var(--xuhome-console-primary)]'
+          >
+            <img src={photo.src} alt={photo.alt || '推文图片'} loading='lazy' decoding='async' className={'block w-full ' + (photos.length === 1 ? 'max-h-[640px] object-contain' : 'aspect-square object-cover')} width={photo.width} height={photo.height} />
+          </button>
+        ))}
+      </div>
+      {selection && <RixiImageLightbox {...selection} onClose={() => setSelection(null)} />}
+    </>
+  )
 }
 
 export default function NotesPage() {

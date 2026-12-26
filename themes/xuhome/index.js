@@ -221,7 +221,7 @@ const LayoutSlug = props => {
             id='article-wrapper'
             className='border-2 border-[#0284c7] rounded-sm shadow-[4px_4px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-6 md:p-10 mt-6'
           >
-            <NotionPage post={post} />
+            <NotionPage post={post} imageLightbox={post?.type === 'Post'} />
             <NotionAudioEnhancer post={post} />
           </div>
 
