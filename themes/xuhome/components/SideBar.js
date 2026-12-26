@@ -118,7 +118,7 @@ export default function SideBar(props) {
             {latestPosts.slice(0, 5).map(p => (
               <SmartLink
                 key={p.id}
-                href={`/${p.slug}`}
+                href={p.href || `/${p.slug}`}
                 className='no-underline'
               >
                 <div className='text-sm font-extrabold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-1 truncate transition-colors'>
