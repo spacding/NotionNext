@@ -1,21 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-const file = fs.readFileSync(new URL('../../themes/xuhome/components/BlogItem.js', import.meta.url), 'utf8')
-const source = file.slice(file.indexOf('function CoverPreview'), file.indexOf('function StandardBlogItem')) + file.slice(file.indexOf('export default function BlogItem'))
+const read = p => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8')
+const source = read('themes/xuhome/components/BlogItem.js')
 
-test('home cards use existing covers only on tablet and desktop', () => {
+test('all article-list cards share existing covers only on tablet and desktop', () => {
   assert.match(source, /post.pageCoverThumbnail/)
-  assert.match(source, /if \(!isHomeList\) return <StandardBlogItem/)
+  assert.doesNotMatch(source, /StandardBlogItem|isHomeList/)
   assert.match(source, /\(thumbnail \|\| cover\) && <CoverPreview/)
   assert.match(source, /hidden shrink-0[^']*md:block[^']*aspect-video/)
   assert.match(source, /loading='lazy'/)
   assert.match(source, /if \(cover && src !== cover\) setSrc\(cover\)/)
   assert.match(source, /flex-1 min-w-0/)
+  assert.match(read('themes/xuhome/components/BlogListPage.js'), /<BlogItem key=\{post.id\} post=\{post\}/)
+  assert.match(read('themes/xuhome/components/BlogListScroll.js'), /<BlogItem key=\{p.id\} post=\{p\}/)
 })
-test('compact yellow category badge appears beside full date, with independent links', () => {
-  assert.ok(source.indexOf('<time ') < source.indexOf('{post.category &&'))
-  assert.ok(source.indexOf('{post.category &&') < source.indexOf('<h2 '))
+test('compact yellow category badge is below title and description, with independent links', () => {
+  assert.ok(source.indexOf('<time ') < source.indexOf('<h2 '))
+  assert.ok(source.indexOf('<h2 ') < source.indexOf('{post.category &&'))
+  assert.ok(source.indexOf('{post.summary &&') < source.indexOf('{post.category &&'))
   assert.match(source, /style=\{\{ fontSize: '0.8125rem', lineHeight: '1.2' \}\}/)
   assert.match(source, /bg-\[#fde68a\]/)
   assert.match(source, /absolute inset-0 z-10/)
