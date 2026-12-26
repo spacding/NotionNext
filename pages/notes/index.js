@@ -94,7 +94,7 @@ export default function NotesPage() {
               <article className='rounded-2xl border p-5 sm:p-6' style={{ background: 'var(--xuhome-console-card)', borderColor: 'color-mix(in srgb, var(--xuhome-console-border) 45%, transparent)', boxShadow: '0 3px 12px color-mix(in srgb, var(--xuhome-console-primary) 7%, transparent)' }}>
                 <div className='mb-3 flex flex-wrap items-center gap-2 text-sm'>
                   <span className='h-2 w-2 shrink-0 rounded-full bg-[var(--xuhome-console-primary)]' aria-hidden='true' />
-                  <time dateTime={note.date} className='tabular-nums text-[color:var(--xuhome-console-text-secondary)]'>{note.date.replaceAll('-', '.')}</time>
+                  <time dateTime={note.date} className='tabular-nums text-[color:var(--xuhome-console-text-secondary)]'>{note.date}</time>
                 </div>
                 <div className='min-w-0'>
                   {note.displayText && <p className='rixi-reading rixi-reading-copy whitespace-pre-wrap break-words text-base leading-8'>{note.displayText}</p>}

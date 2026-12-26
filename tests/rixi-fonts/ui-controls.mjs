@@ -73,3 +73,10 @@ test('every sidebar section heading uses the same 14px size and weight', () => {
   assert.match(read('Uptime'), /<h3 className='font-black text-sm /)
   assert.match(read('Announcement'), /className='font-black text-sm /)
 })
+
+test('notes dates retain the same YYYY-MM-DD display and search value', () => {
+  const source = fs.readFileSync(new URL('../../pages/notes/index.js', import.meta.url), 'utf8')
+  assert.match(source, /<time dateTime=\{note.date\}[^>]*>\{note.date\}<\/time>/)
+  assert.match(source, /\[note.displayText, note.date\]/)
+  assert.ok(!source.includes("note.date.replaceAll"))
+})
