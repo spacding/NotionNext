@@ -26,7 +26,7 @@ export default function ArticleInfo({ post }) {
           post={post}
           className='text-sm font-black text-slate-400 dark:text-slate-500 uppercase'
         />
-        {post?.tags?.map(t => (
+        {(Array.isArray(post?.tagItems) ? post.tagItems.map(item => item.name) : post?.tags || []).map(t => (
           <SmartLink key={t} href={`/tag/${encodeURIComponent(t)}`}>
             <span className='text-sm font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider hover:text-[#0284c7] transition-colors'>
               #{t}
