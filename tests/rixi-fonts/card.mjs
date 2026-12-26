@@ -4,11 +4,11 @@ import fs from 'node:fs'
 const file = fs.readFileSync(new URL('../../themes/xuhome/components/BlogItem.js', import.meta.url), 'utf8')
 const source = file.slice(file.indexOf('function CoverPreview'), file.indexOf('function StandardBlogItem')) + file.slice(file.indexOf('export default function BlogItem'))
 
-test('home cards use existing cover only and vary thumbnail width by viewport', () => {
+test('home cards use existing covers only on tablet and desktop', () => {
   assert.match(source, /post.pageCoverThumbnail/)
   assert.match(source, /if \(!isHomeList\) return <StandardBlogItem/)
   assert.match(source, /\(thumbnail \|\| cover\) && <CoverPreview/)
-  assert.match(source, /hidden shrink-0[^']*min-\[360px\]:block[^']*aspect-video/)
+  assert.match(source, /hidden shrink-0[^']*md:block[^']*aspect-video/)
   assert.match(source, /loading='lazy'/)
   assert.match(source, /if \(cover && src !== cover\) setSrc\(cover\)/)
   assert.match(source, /flex-1 min-w-0/)

@@ -9,7 +9,7 @@ function CoverPreview({ thumbnail, cover }) {
   if (!src || failed) return null
 
   return (
-    <div className='hidden shrink-0 overflow-hidden rounded-sm border-2 border-[#0284c7] min-[360px]:block w-[84px] min-[400px]:w-[96px] sm:w-32 md:w-40 lg:w-48 xl:w-52 aspect-video'>
+    <div className='hidden shrink-0 overflow-hidden rounded-sm border-2 border-[#0284c7] md:block md:w-40 lg:w-48 xl:w-52 aspect-video'>
       <img
         src={src}
         alt=''

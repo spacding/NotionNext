@@ -3,7 +3,7 @@ import { moveImageIndex } from '@/lib/rixi-lightbox.mjs'
 
 function Arrow({ direction }) {
   return (
-    <svg viewBox='0 0 24 24' className='h-6 w-6' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+    <svg viewBox='0 0 24 24' className='h-8 w-8 sm:h-9 sm:w-9' fill='none' stroke='currentColor' strokeWidth='2.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
       <path d={direction === -1 ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'} />
     </svg>
   )
@@ -19,7 +19,7 @@ function FullImage({ photo }) {
       alt={photo.alt || '大图'}
       decoding='async'
       draggable={false}
-      className='block max-h-[82dvh] max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-8rem)] object-contain select-none'
+      className='block max-h-[82dvh] max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-10rem)] object-contain select-none'
       onError={() => {
         if (photo.fallbackSrc && src !== photo.fallbackSrc) setSrc(photo.fallbackSrc)
         else setFailed(true)
@@ -58,14 +58,14 @@ export default function RixiImageLightbox({ photos, initialIndex, trigger, onClo
     setIndex(current => moveImageIndex(current, direction, photos.length))
   }
 
-  const buttonClass = 'absolute z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white shadow-lg hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white'
+  const buttonClass = 'absolute z-10 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-black/60 text-white shadow-lg hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white'
   if (!photo) return null
   return (
     <dialog
       ref={dialogRef}
       aria-label='图片预览'
       aria-modal='true'
-      className='fixed inset-0 m-0 hidden h-[100dvh] max-h-none w-screen max-w-none items-center justify-center overflow-hidden border-0 bg-black/90 p-0 text-white backdrop:bg-black/90 open:flex'
+      className='fixed inset-0 m-0 hidden h-[100dvh] max-h-none w-screen max-w-none items-center justify-center overflow-hidden border-0 bg-transparent p-0 text-white backdrop:bg-black/[0.45] open:flex'
       onCancel={event => { event.preventDefault(); onClose() }}
       onClick={event => { if (event.target === event.currentTarget) onClose() }}
       onKeyDown={event => {
@@ -85,7 +85,7 @@ export default function RixiImageLightbox({ photos, initialIndex, trigger, onClo
         className={buttonClass + ' right-3 top-3'}
         onClick={onClose}
       >
-        <svg viewBox='0 0 24 24' className='h-6 w-6' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'><path d='m6 6 12 12M18 6 6 18' /></svg>
+        <svg viewBox='0 0 24 24' className='h-8 w-8 sm:h-9 sm:w-9' fill='none' stroke='currentColor' strokeWidth='2.5' strokeLinecap='round' aria-hidden='true'><path d='m6 6 12 12M18 6 6 18' /></svg>
       </button>
       {multiple && (
         <>
