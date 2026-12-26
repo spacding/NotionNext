@@ -2,6 +2,7 @@ import Head from 'next/head'
 import { useEffect, useState } from 'react'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import { LayoutBase as NotesLayout } from '@/themes/xuhome'
+import { noteDisplayText } from '@/lib/rixi-notes/note-display.mjs'
 
 // Clearly labeled preview copy. Replace with approved posts, never a raw X archive.
 const NOTES = [
@@ -50,8 +51,8 @@ export default function NotesPage() {
     return () => { cancelled = true }
   }, [])
   const keyword = query.trim().toLowerCase()
-  const matching = feed.posts.filter(note =>
-    [note.text, note.date].some(value => value.toLowerCase().includes(keyword))
+  const matching = feed.posts.map(note => ({ ...note, displayText: noteDisplayText(note.text) })).filter(note =>
+    [note.displayText, note.date].some(value => value.toLowerCase().includes(keyword))
   ).sort((a, b) => (b.createdAt || b.date).localeCompare(a.createdAt || a.date) || b.id.localeCompare(a.id))
   const visible = matching.slice(0, limit)
 
@@ -96,10 +97,14 @@ export default function NotesPage() {
                   <time dateTime={note.date} className='tabular-nums text-[color:var(--xuhome-console-text-secondary)]'>{note.date.replaceAll('-', '.')}</time>
                 </div>
                 <div className='min-w-0'>
-                  <p className='whitespace-pre-wrap break-words text-base leading-8'>{note.text}</p>
+                  {note.displayText && <p className='whitespace-pre-wrap break-words text-base leading-8'>{note.displayText}</p>}
                   <PhotoGrid photos={note.photos || (feed.mode === 'example' && note.id === 'desk-light' ? PREVIEW_PHOTOS : [])} />
                   {note.sourceUrl && (
-                    <a href={note.sourceUrl} target='_blank' rel='noopener noreferrer' className='mt-4 inline-block text-sm text-[color:var(--xuhome-console-primary)] underline-offset-4 hover:underline'>查看 X 原文 ↗</a>
+                    <a href={note.sourceUrl} target='_blank' rel='noopener noreferrer' aria-label='查看 X 原文（新标签页）' title='查看 X 原文' className='-ml-3 mt-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-[color:var(--xuhome-console-text-secondary)] hover:text-[color:var(--xuhome-console-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xuhome-console-primary)]'>
+                      <svg viewBox='0 0 24 24' className='h-[18px] w-[18px]' fill='currentColor' aria-hidden='true' focusable='false'>
+                        <path d='M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932zm-1.29 19.49h2.039L6.488 3.24H4.3z' />
+                      </svg>
+                    </a>
                   )}
                 </div>
               </article>
