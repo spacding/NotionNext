@@ -65,7 +65,7 @@ export default function RixiImageLightbox({ photos, initialIndex, trigger, onClo
       ref={dialogRef}
       aria-label='图片预览'
       aria-modal='true'
-      className='fixed inset-0 m-0 hidden h-[100dvh] max-h-none w-screen max-w-none items-center justify-center overflow-hidden border-0 bg-transparent p-0 text-white backdrop:bg-black/[0.45] open:flex'
+      className='fixed inset-0 m-0 hidden h-[100dvh] max-h-none w-screen max-w-none items-center justify-center overflow-hidden border-0 bg-transparent p-0 text-white backdrop:bg-black/[0.55] open:flex'
       onCancel={event => { event.preventDefault(); onClose() }}
       onClick={event => { if (event.target === event.currentTarget) onClose() }}
       onKeyDown={event => {

@@ -72,7 +72,7 @@ test('both article and notes use the same accessible in-page viewer; original X 
 
 test('lightbox uses a single translucent backdrop and enlarged controls', () => {
   const modal = fs.readFileSync(new URL('../../components/RixiImageLightbox.js', import.meta.url), 'utf8')
-  assert.match(modal, /bg-transparent[^']*backdrop:bg-black\/\[0\.45\]/)
+  assert.match(modal, /bg-transparent[^']*backdrop:bg-black\/\[0\.55\]/)
   assert.doesNotMatch(modal, /bg-black\/90/)
   assert.match(modal, /h-14 w-14 sm:h-16 sm:w-16/)
   assert.match(modal, /h-8 w-8 sm:h-9 sm:w-9/)
