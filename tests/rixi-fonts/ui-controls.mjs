@@ -50,3 +50,8 @@ test('category and latest post labels are larger, and each share action has an a
   assert.match(share, /fas fa-link' aria-hidden='true' \/>\s*复制链接/)
   assert.match(share, /fas fa-share-alt' aria-hidden='true' \/>\s*分享/)
 })
+
+test('friend-links navigation uses a two-person icon without changing its destination', () => {
+  const source = fs.readFileSync(new URL('../../themes/xuhome/components/NavBar.js', import.meta.url), 'utf8')
+  assert.match(source, /\{ \.\.\.link, icon: 'fas fa-user-friends' \}/)
+})

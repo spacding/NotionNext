@@ -72,6 +72,12 @@ export default function NavBar(props) {
     )
   }
 
+  // Use a friends glyph rather than a generic link for the dedicated menu.
+  links = links.map(link => /^\/friends\/?$/.test((link.href || link.url || '').split(/[?#]/)[0])
+    ? { ...link, icon: 'fas fa-user-friends' }
+    : link
+  )
+
   return (
     <header className='sticky top-0 z-50 bg-white dark:bg-slate-800 border-b-4 border-[#0284c7] px-4 py-2 shadow-[0px_4px_0px_0px_rgba(2,132,199,0.2)] relative'>
       <div className='max-w-6xl mx-auto flex items-center gap-2'>
