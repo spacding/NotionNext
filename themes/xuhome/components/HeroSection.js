@@ -23,7 +23,7 @@ export default function HeroSection(props) {
   return (
     <div className='mb-8'>
       <div
-        className='text-3xl font-black uppercase tracking-tight mb-2 min-h-[2.5rem]'
+        className='rixi-reading-title text-3xl font-black uppercase tracking-tight mb-2 min-h-[2.5rem]'
         style={{ color: 'var(--xuhome-hero-title-active)' }}
       >
         {texts.length > 1 ? (
@@ -41,7 +41,7 @@ export default function HeroSection(props) {
 
       {heroBio && (
         <p
-          className='text-base font-semibold leading-relaxed max-w-2xl'
+          className='rixi-reading rixi-reading-copy text-base font-semibold leading-relaxed max-w-2xl'
           style={{ color: 'var(--xuhome-hero-bio-active)' }}
         >
           {heroBio}

@@ -16,12 +16,12 @@ export default function Header(props) {
         href='/'
         className='no-underline hover:opacity-80 transition-opacity'
       >
-        <h1 className='text-4xl font-black text-[#0284c7] uppercase tracking-tight'>
+        <h1 className='rixi-reading-title text-4xl font-black text-[#0284c7] uppercase tracking-tight'>
           {siteConfig('TITLE')}
         </h1>
       </SmartLink>
       {siteConfig('BIO') && (
-        <p className='text-base text-slate-600 dark:text-slate-400 mt-2 font-semibold max-w-xl'>
+        <p className='rixi-reading rixi-reading-copy text-base text-slate-600 dark:text-slate-400 mt-2 font-semibold max-w-xl'>
           {siteConfig('BIO')}
         </p>
       )}

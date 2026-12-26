@@ -296,7 +296,7 @@ const LayoutCategoryIndex = props => {
           legacyBehavior
         >
           <div className='border-2 border-[#0284c7] rounded-sm shadow-[4px_4px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 p-5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#0284c7] transition-all cursor-pointer group'>
-            <div className='font-black text-lg text-[#0284c7] group-hover:text-[#0ea5e9] transition-colors uppercase tracking-wider'>
+            <div className='rixi-reading-title font-black text-lg text-[#0284c7] group-hover:text-[#0ea5e9] transition-colors uppercase tracking-wider'>
               {category.name}
             </div>
             <div className='font-extrabold text-xs text-slate-500 dark:text-slate-400 mt-2 tabular-nums'>

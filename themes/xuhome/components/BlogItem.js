@@ -12,12 +12,12 @@ export default function BlogItem({ post }) {
             {date?.slice(0, 10)}
           </div>
 
-          <h2 className='text-xl font-black text-slate-900 dark:text-slate-100 group-hover:text-[#0284c7] transition-colors mb-2'>
+          <h2 className='rixi-reading-title text-xl font-black text-slate-900 dark:text-slate-100 group-hover:text-[#0284c7] transition-colors mb-2'>
             {post.title}
           </h2>
 
           {post.summary && (
-            <p className='text-sm text-slate-600 dark:text-slate-400 font-semibold leading-relaxed line-clamp-2 mb-3'>
+            <p className='rixi-reading rixi-reading-summary text-sm text-slate-600 dark:text-slate-400 font-semibold leading-relaxed line-clamp-2 mb-3'>
               {post.summary}
             </p>
           )}

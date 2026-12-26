@@ -68,9 +68,9 @@ export default function NotesPage() {
         <meta name='robots' content='noindex,nofollow' key='robots' />
       </Head>
       <div className='relative overflow-hidden rounded-2xl border px-5 py-6 sm:px-8 sm:py-8' style={{ borderColor: 'var(--xuhome-console-border)', background: 'var(--xuhome-console-card)' }}>
-        <span aria-hidden='true' className='pointer-events-none absolute -right-8 -top-20 font-serif text-[14rem] leading-none text-[color:var(--xuhome-console-primary)] opacity-10 sm:right-4'>汐</span>
-        <h1 id='notes-title' className='relative font-serif text-4xl sm:text-5xl font-semibold tracking-wide'>只言片语</h1>
-        <p className='relative mt-4 text-base text-[color:var(--xuhome-console-text-secondary)]'>不成篇的想法，也值得留一笔。</p>
+        <span aria-hidden='true' className='pointer-events-none absolute -right-8 -top-20 rixi-reading text-[14rem] leading-none text-[color:var(--xuhome-console-primary)] opacity-10 sm:right-4'>汐</span>
+        <h1 id='notes-title' className='relative rixi-reading-title text-4xl sm:text-5xl font-semibold tracking-wide'>只言片语</h1>
+        <p className='relative mt-4 rixi-reading rixi-reading-copy text-base text-[color:var(--xuhome-console-text-secondary)]'>不成篇的想法，也值得留一笔。</p>
         <p className='relative mt-5 text-xs text-[color:var(--xuhome-console-text-secondary)]'>{feed.mode === 'live' ? '来自 @sunmrcln0l 的公开原创推文' : feed.mode === 'loading' ? '正在加载片语…' : feed.mode === 'unavailable' ? '片语暂时无法加载，请稍后刷新' : feed.mode === 'pending' ? '正在等待 X 同步' : '预览 · 内容为示例'}</p>
       </div>
       <div className='mt-6 space-y-3 pb-2'>
@@ -97,7 +97,7 @@ export default function NotesPage() {
                   <time dateTime={note.date} className='tabular-nums text-[color:var(--xuhome-console-text-secondary)]'>{note.date.replaceAll('-', '.')}</time>
                 </div>
                 <div className='min-w-0'>
-                  {note.displayText && <p className='whitespace-pre-wrap break-words text-base leading-8'>{note.displayText}</p>}
+                  {note.displayText && <p className='rixi-reading rixi-reading-copy whitespace-pre-wrap break-words text-base leading-8'>{note.displayText}</p>}
                   <PhotoGrid photos={note.photos || (feed.mode === 'example' && note.id === 'desk-light' ? PREVIEW_PHOTOS : [])} />
                   {note.sourceUrl && (
                     <a href={note.sourceUrl} target='_blank' rel='noopener noreferrer' aria-label='查看 X 原文（新标签页）' title='查看 X 原文' className='-ml-3 mt-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-[color:var(--xuhome-console-text-secondary)] hover:text-[color:var(--xuhome-console-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xuhome-console-primary)]'>
