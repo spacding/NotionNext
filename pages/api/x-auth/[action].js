@@ -131,6 +131,14 @@ export default async function handler(req, res) {
       const result = await sync({ backfill: true })
       return res.status(200).json(result)
     }
+    if (action === 'sync-once-20261226') {
+      if (!method(req, res, ['GET'])) return
+      if (!process.env.CRON_SECRET || !equal(req.headers.authorization, 'Bearer ' + process.env.CRON_SECRET)) return res.status(401).end()
+      stage = 'sync-once-20261226'
+      const result = await sync({ manual: true })
+      console.info('[rixi-x] manual sync result', result.state)
+      return res.status(200).json(result)
+    }
     if (action === 'sync') {
       if (!method(req, res, ['GET'])) return
       if (!process.env.CRON_SECRET || !equal(req.headers.authorization, 'Bearer ' + process.env.CRON_SECRET)) return res.status(401).end()
