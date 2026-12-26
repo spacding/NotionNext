@@ -2,19 +2,25 @@ import Head from 'next/head'
 import { useEffect, useState } from 'react'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import { LayoutBase as NotesLayout } from '@/themes/xuhome'
-import { noteDisplayText } from '@/lib/rixi-notes/note-display.mjs'
+import { noteDisplayParts, metricText } from '@/lib/rixi-notes/note-display.mjs'
 import RixiImageLightbox from '@/components/RixiImageLightbox'
 
 // Clearly labeled preview copy. Replace with approved posts, never a raw X archive.
 const NOTES = [
-  { id: 'desk-light', date: '2026-12-16', text: '傍晚那束光只在桌上停了十几分钟。挪开杯子，桌面就像换了一张底片。' },
-  { id: 'wifi-name', date: '2026-12-14', text: '给家里的 Wi-Fi 重新命名。真正省事的不是改设置，而是先记下哪些设备还连着旧网络。' },
-  { id: 'short-note', date: '2026-12-11', text: '有些想法不必凑成一篇长文。留两句话，过一阵子再看，反而更容易记起当时在想什么。' },
-  { id: 'blank-space', date: '2026-11-29', text: '以前总觉得留白是没做完。现在觉得，知道哪里不用再加东西，也是一种完成。' }
+  { id: 'desk-light', date: '2026-12-16', text: '傍晚那束光只在桌上停了十几分钟。挪开杯子，桌面就像换了一张底片。\n示例链接：https://example.com', metrics: { likes: 12, replies: 3, bookmarks: 2 } },
+  { id: 'wifi-name', date: '2026-12-14', text: '给家里的 Wi-Fi 重新命名。真正省事的不是改设置，而是先记下哪些设备还连着旧网络。', metrics: { likes: 6, replies: 1, bookmarks: 0 } },
+  { id: 'short-note', date: '2026-12-11', text: '有些想法不必凑成一篇长文。留两句话，过一阵子再看，反而更容易记起当时在想什么。', metrics: { likes: 8, replies: 0, bookmarks: 1 } },
+  { id: 'blank-space', date: '2026-11-29', text: '以前总觉得留白是没做完。现在觉得，知道哪里不用再加东西，也是一种完成。', metrics: { likes: 4, replies: 0, bookmarks: 1 } }
 ]
 const INITIAL_LIMIT = 12
 const IS_PREVIEW = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview'
 const PREVIEW_PHOTOS = IS_PREVIEW ? [{ key:'logo',src:'/rixi-logo.png',alt:'图片布局示例（非 X 推文附件）' }, { key:'avatar',src:'/avatar.png',alt:'图片布局示例（非 X 推文附件）' }] : []
+
+function XIcon() {
+  return <svg viewBox='0 0 24 24' className='h-[18px] w-[18px]' fill='currentColor' aria-hidden='true' focusable='false'>
+                        <path d='M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932zm-1.29 19.49h2.039L6.488 3.24H4.3z' />
+                      </svg>
+}
 
 function PhotoGrid({ photos }) {
   const [selection, setSelection] = useState(null)
@@ -66,7 +72,10 @@ export default function NotesPage() {
     return () => { cancelled = true }
   }, [])
   const keyword = query.trim().toLowerCase()
-  const matching = feed.posts.map(note => ({ ...note, displayText: noteDisplayText(note.text) })).filter(note =>
+  const matching = feed.posts.map(note => {
+    const displayParts = noteDisplayParts(note.text, note.links, note.id)
+    return { ...note, displayParts, displayText: displayParts.map(part => part.text).join('') }
+  }).filter(note =>
     [note.displayText, note.date].some(value => value.toLowerCase().includes(keyword))
   ).sort((a, b) => (b.createdAt || b.date).localeCompare(a.createdAt || a.date) || b.id.localeCompare(a.id))
   const visible = matching.slice(0, limit)
@@ -112,15 +121,20 @@ export default function NotesPage() {
                   <time dateTime={note.date} className='tabular-nums text-[color:var(--xuhome-console-text-secondary)]'>{note.date}</time>
                 </div>
                 <div className='min-w-0'>
-                  {note.displayText && <p className='rixi-reading rixi-reading-copy whitespace-pre-wrap break-words text-base leading-8'>{note.displayText}</p>}
+                  {note.displayText && <p className='rixi-reading rixi-reading-copy whitespace-pre-wrap break-words text-base leading-8'>{note.displayParts.map((part, index) => part.href ? <a key={index} href={part.href} target='_blank' rel='noopener noreferrer' className='break-all text-[color:var(--xuhome-console-primary)] underline underline-offset-4'>{part.text}</a> : part.text)}</p>}
                   <PhotoGrid photos={note.photos || (feed.mode === 'example' && note.id === 'desk-light' ? PREVIEW_PHOTOS : [])} />
+                  <div className='mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[color:var(--xuhome-console-text-secondary)]'>
+                    {[['likes', '喜欢', 'fas fa-heart'], ['replies', '评论', 'fas fa-comment'], ['bookmarks', '书签', 'fas fa-bookmark']].map(([key, label, icon]) => {
+                      const count = metricText(note.metrics?.[key])
+                      return <span key={key} className='inline-flex items-center gap-1.5 tabular-nums' title={count === '—' ? '等待下次同步' : label} aria-label={label + '：' + (count === '—' ? '待同步' : count)}><i className={icon} aria-hidden='true' />{count}</span>
+                    })}
                   {note.sourceUrl && (
-                    <a href={note.sourceUrl} target='_blank' rel='noopener noreferrer' aria-label='查看 X 原文（新标签页）' title='查看 X 原文' className='-ml-3 mt-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-[color:var(--xuhome-console-text-secondary)] hover:text-[color:var(--xuhome-console-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xuhome-console-primary)]'>
-                      <svg viewBox='0 0 24 24' className='h-[18px] w-[18px]' fill='currentColor' aria-hidden='true' focusable='false'>
-                        <path d='M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932zm-1.29 19.49h2.039L6.488 3.24H4.3z' />
-                      </svg>
+                    <a href={note.sourceUrl} target='_blank' rel='noopener noreferrer' aria-label='查看 X 原文（新标签页）' title='查看 X 原文' className='inline-flex h-11 w-11 items-center justify-center rounded-md text-[color:var(--xuhome-console-text-secondary)] hover:text-[color:var(--xuhome-console-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xuhome-console-primary)]'>
+                      <XIcon />
                     </a>
                   )}
+                  {!note.sourceUrl && feed.mode === 'example' && <span title='预览示例，无原文链接' aria-hidden='true' className='inline-flex h-11 w-11 items-center justify-center rounded-md opacity-60'><XIcon /></span>}
+                  </div>
                 </div>
               </article>
             </li>
