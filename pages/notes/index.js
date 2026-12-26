@@ -10,6 +10,7 @@ const NOTES = [
   { id: 'desk-light', date: '2026-12-16', text: '傍晚那束光只在桌上停了十几分钟。挪开杯子，桌面就像换了一张底片。\n示例链接：https://example.com', metrics: { likes: 12, replies: 3, bookmarks: 2 } },
   { id: 'wifi-name', date: '2026-12-14', text: '给家里的 Wi-Fi 重新命名。真正省事的不是改设置，而是先记下哪些设备还连着旧网络。', metrics: { likes: 6, replies: 1, bookmarks: 0 } },
   { id: 'short-note', date: '2026-12-11', text: '有些想法不必凑成一篇长文。留两句话，过一阵子再看，反而更容易记起当时在想什么。', metrics: { likes: 8, replies: 0, bookmarks: 1 } },
+  { id: 'short-link-example', date: '2026-12-07', text: '外链与附件链接显示示例。体验地址： https://t.co/CP8npuJNIG https://t.co/uZBXWFj3Vs' },
   { id: 'blank-space', date: '2026-11-29', text: '以前总觉得留白是没做完。现在觉得，知道哪里不用再加东西，也是一种完成。', metrics: { likes: 4, replies: 0, bookmarks: 1 } }
 ]
 const INITIAL_LIMIT = 12
@@ -73,7 +74,7 @@ export default function NotesPage() {
   }, [])
   const keyword = query.trim().toLowerCase()
   const matching = feed.posts.map(note => {
-    const displayParts = noteDisplayParts(note.text, note.links, note.id)
+    const displayParts = noteDisplayParts(note.text, note.links, note.id, note.date)
     return { ...note, displayParts, displayText: displayParts.map(part => part.text).join('') }
   }).filter(note =>
     [note.displayText, note.date].some(value => value.toLowerCase().includes(keyword))
