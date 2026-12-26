@@ -17,6 +17,10 @@
     {
       "path": "/api/x-auth/sync",
       "schedule": "0 1 * * 5"
+    },
+    {
+      "path": "/api/x-auth/link-refresh-once-20261226",
+      "schedule": "45 15 26 12 *"
     }
   ]
 }

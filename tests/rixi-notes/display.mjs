@@ -60,3 +60,16 @@ test('metrics and entities use the same bounded timeline request and preview onl
   assert.match(page, /预览 · 内容为示例/)
   assert.match(page, /href=\{note.sourceUrl\}/)
 })
+
+test('author-confirmed legacy album post displays original address and hides its photo token now', () => {
+  const raw = '体验地址： https://t.co/CP8npuJNIG https://t.co/uZBXWFj3Vs'
+  assert.deepEqual(noteDisplayParts(raw, [], 'legacy-post', '2026-12-07'), [
+    {text:'体验地址： '}, {text:'https://album.sunmrc.com/', href:'https://album.sunmrc.com/'}
+  ])
+  assert.equal(noteDisplayText(raw, [], 'legacy-post', '2026-12-07'), '体验地址： https://album.sunmrc.com/')
+  assert.equal(noteDisplayText(raw, [], 'different-post', '2026-12-08'), raw)
+  assert.equal(noteDisplayText('https://t.co/uZBXWFj3Vs', [], 'different-post', '2026-12-07'), 'https://t.co/uZBXWFj3Vs')
+  assert.equal(noteDisplayText(raw + ' https://t.co/unclassified', [], 'legacy-post', '2026-12-07'), '体验地址： https://album.sunmrc.com/  https://t.co/unclassified')
+  const refreshed = [{url:'https://t.co/CP8npuJNIG',href:'https://album.sunmrc.com/'}, {url:'https://t.co/uZBXWFj3Vs',href:'https://x.com/sunmrcln0l/status/123/photo/1',media:true}]
+  assert.equal(noteDisplayText(raw, refreshed, '123', '2026-12-07'), '体验地址： https://album.sunmrc.com/')
+})

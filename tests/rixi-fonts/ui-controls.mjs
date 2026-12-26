@@ -30,9 +30,10 @@ test('menu and share controls use 14px, mobile nav uses 16px', () => {
 })
 
 
-test('desktop TOC labels are 14px and preserve scrolling/indentation', () => {
+test('desktop TOC labels are 14px or larger and preserve scrolling/indentation', () => {
   const source = fs.readFileSync(new URL('../../themes/xuhome/components/SideBar.js', import.meta.url), 'utf8')
-  assert.match(source, /block text-sm font-semibold/)
+  assert.match(source, /'text-\[15px\] font-bold' : 'text-sm font-medium'/)
+  assert.match(source, /'text-sm font-semibold'/)
   assert.match(source, /overflow-y-auto overscroll-contain/)
   assert.match(source, /item.indentLevel/)
 })

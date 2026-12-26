@@ -50,7 +50,7 @@ export default function SideBar(props) {
               <a
                 key={item.id}
                 href={`#${uuidToId(item.id)}`}
-                className='block text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-0.5'
+                className={`block text-slate-600 dark:text-slate-400 hover:text-[#0284c7] py-0.5 ${isArticle ? ((item.indentLevel || 0) === 0 ? 'text-[15px] font-bold' : 'text-sm font-medium') : 'text-sm font-semibold'}`}
                 style={{ paddingLeft: `${(item.indentLevel || 0) * 12 + 4}px` }}
               >
                 {item.text}
