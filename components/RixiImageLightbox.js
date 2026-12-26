@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { moveImageIndex } from '@/lib/rixi-lightbox.mjs'
 
 function Arrow({ direction }) {
@@ -19,7 +20,7 @@ function FullImage({ photo }) {
       alt={photo.alt || '大图'}
       decoding='async'
       draggable={false}
-      className='block max-h-[82dvh] max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-10rem)] object-contain select-none'
+      className='block max-h-[82dvh] max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-10rem)] object-contain select-none border-0 outline-none rounded-none shadow-none'
       onError={() => {
         if (photo.fallbackSrc && src !== photo.fallbackSrc) setSrc(photo.fallbackSrc)
         else setFailed(true)
@@ -59,8 +60,9 @@ export default function RixiImageLightbox({ photos, initialIndex, trigger, onClo
   }
 
   const buttonClass = 'absolute z-10 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-black/60 text-white shadow-lg hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white'
-  if (!photo) return null
-  return (
+  if (!photo || typeof document === 'undefined') return null
+  // Place the overlay outside Notion article styles (image borders, padding, width).
+  return createPortal(
     <dialog
       ref={dialogRef}
       aria-label='图片预览'
@@ -99,6 +101,6 @@ export default function RixiImageLightbox({ photos, initialIndex, trigger, onClo
       )}
       <FullImage key={index} photo={photo} />
       {multiple && <div aria-live='polite' className='pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-sm text-white tabular-nums'>{index + 1} / {photos.length}</div>}
-    </dialog>
+    </dialog>, document.body
   )
 }

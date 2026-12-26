@@ -77,3 +77,10 @@ test('lightbox uses a single translucent backdrop and enlarged controls', () => 
   assert.match(modal, /h-14 w-14 sm:h-16 sm:w-16/)
   assert.match(modal, /h-8 w-8 sm:h-9 sm:w-9/)
 })
+
+test('lightbox is mounted outside Notion article CSS and enlarged image is borderless', () => {
+  const modal = fs.readFileSync(new URL('../../components/RixiImageLightbox.js', import.meta.url), 'utf8')
+  assert.match(modal, /createPortal\(\s*<dialog/)
+  assert.match(modal, /<\/dialog>, document.body/)
+  assert.match(modal, /object-contain select-none border-0 outline-none rounded-none shadow-none/)
+})
