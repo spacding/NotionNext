@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSnapshotStore, snapshotDiagnostic, SnapshotFault } from '../../lib/rixi-notes/snapshot-store.mjs'
 import { runSync } from '../../lib/rixi-notes/sync-run.mjs'
+import { freshSnapshot, syncWeek } from '../../lib/rixi-notes/sync-policy.mjs'
 
 const NOW = Date.parse('2026-12-27T01:00:00Z')
 const OLD = { syncedAt: '2026-12-26T01:00:00Z', posts: [{ id: '1', text: 'previous' }] }
@@ -129,13 +130,29 @@ test('verified account mismatch still hides the snapshot; failed hide preserves 
   await assert.rejects(runSync(g.d), err=>err===original)
   assert.ok(g.calls.logs.some(x=>x[0]==='[rixi-x] snapshot hide failed'))
 })
-test('timeline failure still hides ordinary snapshot; lease prevents another same-day X request', async () => {
+test('timeline failure still hides ordinary snapshot; lease prevents another same-week X request', async () => {
   const f = deps({recent:async()=>{throw Error('X request failed')}})
   await assert.rejects(runSync(f.d),/X request failed/)
   assert.deepEqual(f.calls.saves,[{syncedAt:null,posts:[]}])
   const g = deps()
-  g.state.lastAttempt=NOW-1000
+  g.state.lastAttempt=NOW-2*86400000
   assert.deepEqual(await runSync(g.d),{state:'already-attempted'})
   assert.equal(g.calls.owner,0)
   assert.equal(g.calls.recent,0)
+})
+
+test('weekly lease allows the next week, including a year boundary', async () => {
+  const f = deps()
+  f.state.lastAttempt=Date.parse('2026-12-25T01:00:00Z')
+  f.d.now=()=>Date.parse('2027-01-01T01:00:00Z')
+  assert.equal((await runSync(f.d)).state,'synced')
+  assert.equal(f.calls.recent,1)
+  assert.equal(syncWeek('2027-01-01T01:00:00Z'),syncWeek('2026-12-28T01:00:00Z'))
+})
+test('same weekly freshness gate for stored text and photographs', () => {
+  assert.ok(freshSnapshot(OLD,Date.parse(OLD.syncedAt)+7*86400000))
+  assert.ok(freshSnapshot(OLD,Date.parse(OLD.syncedAt)+8*86400000))
+  assert.equal(freshSnapshot(OLD,Date.parse(OLD.syncedAt)+8*86400000+1),false)
+  assert.equal(freshSnapshot({syncedAt:null,posts:[]},NOW),false)
+  assert.equal(freshSnapshot(OLD,Date.parse(OLD.syncedAt)-1),false)
 })
