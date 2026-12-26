@@ -156,3 +156,18 @@ test('same weekly freshness gate for stored text and photographs', () => {
   assert.equal(freshSnapshot({syncedAt:null,posts:[]},NOW),false)
   assert.equal(freshSnapshot(OLD,Date.parse(OLD.syncedAt)-1),false)
 })
+
+test('one regular timeline read saves public metrics and link metadata together with photos', async () => {
+  const f = deps()
+  f.result.photos = true
+  f.result.data[0] = {...f.result.data[0], text:'public note https://t.co/example',
+    public_metrics:{like_count:4,reply_count:0,bookmark_count:2},
+    entities:{urls:[{url:'https://t.co/example',expanded_url:'https://example.com/'}]}}
+  await runSync(f.d)
+  assert.equal(f.calls.recent,1)
+  const saved = f.calls.saves[0].posts[0]
+  assert.deepEqual(saved.metrics,{likes:4,replies:0,bookmarks:2})
+  assert.deepEqual(saved.links,[{url:'https://t.co/example',href:'https://example.com/'}])
+  assert.equal(saved.photos.length,1)
+  assert.ok(f.calls.logs.some(log => JSON.stringify(log) === JSON.stringify(['[rixi-x] public metric coverage',1,1,1])))
+})
