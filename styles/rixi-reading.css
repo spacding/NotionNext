@@ -116,3 +116,8 @@ body:has(#theme-xuhome) {
   :is(.font-sans, .font-serif, .font-mono) {
   font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
 }
+
+/* Serif labels need a little more optical size in the comment controls. */
+#theme-xuhome #twikoo .el-button {
+  font-size: 0.875rem;
+}

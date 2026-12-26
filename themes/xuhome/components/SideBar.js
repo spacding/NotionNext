@@ -94,7 +94,7 @@ export default function SideBar(props) {
                 href={`/tag/${encodeURIComponent(tag.name)}`}
                 className='max-w-full no-underline'
               >
-                <span className='inline-flex max-w-full items-center gap-1 border-2 border-[#0284c7] rounded-sm shadow-[1px_1px_0px_0px_#0284c7] px-2 py-1 text-xs font-black uppercase tracking-wider text-[#0284c7] bg-[#ffffff] dark:bg-slate-700 hover:bg-[#fde68a] transition-colors'>
+                <span className='inline-flex max-w-full items-center gap-1 border-2 border-[#0284c7] rounded-sm shadow-[1px_1px_0px_0px_#0284c7] px-2 py-1 text-sm font-black uppercase tracking-wider text-[#0284c7] bg-[#ffffff] dark:bg-slate-700 hover:bg-[#fde68a] transition-colors'>
                   <span className='min-w-0 break-words'>{tag.name}</span>
                   {typeof tag.count === 'number' && (
                     <span className='shrink-0 tabular-nums opacity-80'>{tag.count}</span>

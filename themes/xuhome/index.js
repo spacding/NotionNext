@@ -9,6 +9,7 @@ import SmartLink from '@/components/SmartLink'
 import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 import CONFIG from './config'
+import { isFriendsPage } from './layout-policy.mjs'
 import { Style } from './style'
 import Header from './components/Header'
 import NavBar from './components/NavBar'
@@ -36,12 +37,14 @@ const AlgoliaSearchModal = dynamic(
 
 const LayoutBase = props => {
   const { children, post, compactNotesLayout = false } = props
-  const isHome = useRouter().pathname === '/'
+  const router = useRouter()
+  const isHome = router.pathname === '/'
+  const isFriends = isFriendsPage(post?.slug, router.asPath)
   const showSiteHeader = isHome && post?.type !== 'Post' && !compactNotesLayout
   const { fullWidth } = useGlobal()
   const isArticle = post?.type === 'Post'
   const showSidebar =
-    !compactNotesLayout && !fullWidth && siteConfig('XUHOME_SIDEBAR', false, CONFIG) &&
+    !compactNotesLayout && !isFriends && !fullWidth && siteConfig('XUHOME_SIDEBAR', false, CONFIG) &&
     (!isArticle || (!props.lock && post?.toc?.length > 0))
   const bgImage = siteConfig('XUHOME_BG_IMAGE', null, CONFIG)
 
@@ -79,7 +82,7 @@ const LayoutBase = props => {
           style={compactNotesLayout ? undefined : { minHeight: 'calc(100vh - 200px)' }}
         >
           <div className='flex flex-col lg:flex-row gap-8'>
-            <main className={compactNotesLayout ? 'flex-1 min-w-0 pb-8' : 'flex-1 min-w-0 pb-16'}>
+            <main className={compactNotesLayout ? 'flex-1 min-w-0 pb-8' : isFriends ? 'w-full max-w-4xl mx-auto min-w-0 pb-16' : 'flex-1 min-w-0 pb-16'}>
               {children}
             </main>
 
@@ -320,7 +323,7 @@ const LayoutTagIndex = props => {
           href={`/tag/${encodeURIComponent(tag.name)}`}
           passHref
         >
-          <span className='inline-flex items-center border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 hover:bg-[#fde68a] px-4 py-2 font-black text-sm text-[#0284c7] uppercase tracking-wider transition-all cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'>
+          <span className='inline-flex items-center border-2 border-[#0284c7] rounded-sm shadow-[2px_2px_0px_0px_#0284c7] bg-[#ffffff] dark:bg-slate-800 hover:bg-[#fde68a] px-4 py-2 font-black text-[15px] text-[#0284c7] uppercase tracking-wider transition-all cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'>
             {tag.name}
             {tag.count ? (
               <span className='ml-2 text-xs opacity-70'>{tag.count}</span>
