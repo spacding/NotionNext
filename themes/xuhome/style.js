@@ -214,25 +214,32 @@ const Style = () => {
 
       #theme-xuhome #article-wrapper,
       #theme-xuhome #notion-article {
-        font-size: 1rem;
-        line-height: 1.85;
+        font-family: var(--rixi-reading-font);
+        font-size: 1.125rem;
+        line-height: 1.8;
+        font-weight: 400;
+      }
+
+      #theme-xuhome #notion-article .notion {
+        font-size: inherit;
+        line-height: inherit;
       }
 
       #theme-xuhome #notion-article h1 {
         font-size: 1.75rem;
-        font-weight: 800;
+        font-weight: 600;
         margin: 1.5em 0 0.5em;
       }
       #theme-xuhome #notion-article h2 {
         font-size: 1.35rem;
-        font-weight: 800;
+        font-weight: 600;
         margin: 1.4em 0 0.4em;
         border-bottom: 3px solid var(--xuhome-primary);
         padding-bottom: 0.3em;
       }
       #theme-xuhome #notion-article h3 {
         font-size: 1.15rem;
-        font-weight: 800;
+        font-weight: 600;
         margin: 1.2em 0 0.3em;
       }
 

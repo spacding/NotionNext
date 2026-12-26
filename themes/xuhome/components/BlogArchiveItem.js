@@ -3,7 +3,7 @@ import SmartLink from '@/components/SmartLink'
 export default function BlogArchiveItem({ archiveTitle, archivePosts }) {
   return (
     <div className='mb-8'>
-      <h2 id={archiveTitle} className='font-black text-2xl text-[#0284c7] uppercase tracking-wider mb-4 border-b-[3px] border-[#fde68a] pb-2 inline-block'>
+      <h2 id={archiveTitle} className='rixi-reading-title font-black text-2xl text-[#0284c7] uppercase tracking-wider mb-4 border-b-[3px] border-[#fde68a] pb-2 inline-block'>
         {/^\d{4}$/.test(archiveTitle) ? `${archiveTitle} 年` : archiveTitle}
       </h2>
       <div className='space-y-3 mt-4'>
@@ -17,7 +17,7 @@ export default function BlogArchiveItem({ archiveTitle, archivePosts }) {
               <span className='text-xs font-black text-slate-500 dark:text-slate-400 font-mono shrink-0 whitespace-nowrap tracking-normal min-w-[10ch] tabular-nums'>
                 {post.date?.start_date?.slice(0, 10) || ''}
               </span>
-              <span className='text-base font-extrabold text-slate-800 dark:text-slate-200 group-hover:text-[#0284c7] transition-colors min-w-0 break-words'>
+              <span className='rixi-reading-title text-base font-extrabold text-slate-800 dark:text-slate-200 group-hover:text-[#0284c7] transition-colors min-w-0 break-words'>
                 {post.title}
               </span>
             </div>

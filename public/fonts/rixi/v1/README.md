@@ -1,0 +1,8 @@
+# 日汐阅读字体 / Rixi reading fonts
+
+All fonts are hosted on the blog itself. No reader requests to a third-party font CDN.
+
+- Zhuque Fangsong 朱雀仿宋 v0.212 (technical preview), TrionesType / JadeFoci: https://github.com/TrionesType/zhuque/releases/tag/v0.212. Source WOFF2 conversion from https://github.com/markdown-viewer/markdown-viewer-extension/blob/48965dac3724fba9eb14efd34995d2b0751bdccd/src/fonts/ZhuqueFangsong-Regular.woff2 (Git blob efec8a15b99a3d781ef2e08b7c4445d650de193d; internal name and version verified). Partitioned with FontTools into GB2312 level-one common characters + punctuation/non-Han, GB2312 level two, low/high rare BMP, and supplementary characters. Each subset retains the original font copyright and license metadata; no glyphs redrawn. The exact disjoint Unicode ranges in styles/rixi-reading.css cover all 12,882 mapped codepoints. CSS uses the private family alias Rixi Zhuque Fangsong. Zhuque is regular only; synthesised headings with restrained 600 weight.
+- EB Garamond variable normal and italic: official Google Fonts source https://github.com/google/fonts/tree/main/ofl/ebgaramond, Git blobs 52d34b86ec20977f222ce37e8158e6b3002c0a31 and f9ad996001c8ee72fd43b4b8e67c8924b7f615b1 respectively. Converted to WOFF2, retains 400–800 weight axis, all original mapped glyphs and licensing metadata.
+
+Both font families are SIL Open Font License 1.1; see the included license files. Font names in CSS are local aliases, not official family names. Keep this attribution and license text when distributing. Change the versioned directory and CSS URLs when replacing font assets.

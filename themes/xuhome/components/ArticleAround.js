@@ -9,7 +9,7 @@ export default function ArticleAround({ prev, next }) {
             <div className='text-xs font-black text-[#0284c7] uppercase tracking-wider mb-1'>
               {'\u2190'} 上一篇
             </div>
-            <div className='text-sm font-extrabold text-slate-700 dark:text-slate-300 group-hover:text-[#0284c7] truncate'>
+            <div className='rixi-reading-title text-sm font-extrabold text-slate-700 dark:text-slate-300 group-hover:text-[#0284c7] truncate'>
               {prev.title}
             </div>
           </div>
@@ -24,7 +24,7 @@ export default function ArticleAround({ prev, next }) {
             <div className='text-xs font-black text-[#0284c7] uppercase tracking-wider mb-1'>
               下一篇 {'\u2192'}
             </div>
-            <div className='text-sm font-extrabold text-slate-700 dark:text-slate-300 group-hover:text-[#0284c7] truncate'>
+            <div className='rixi-reading-title text-sm font-extrabold text-slate-700 dark:text-slate-300 group-hover:text-[#0284c7] truncate'>
               {next.title}
             </div>
           </div>

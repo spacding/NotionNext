@@ -6,7 +6,7 @@ import SmartLink from '@/components/SmartLink'
 export default function ArticleInfo({ post }) {
   return (
     <div>
-      <h1 className='text-3xl md:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4 leading-tight'>
+      <h1 className='rixi-reading-title text-3xl md:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4 leading-tight'>
         {siteConfig('POST_TITLE_ICON') && <NotionIcon icon={post.pageIcon} />}
         {post.title}
       </h1>
