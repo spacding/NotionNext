@@ -25,3 +25,11 @@ test('menu and share controls use 14px, mobile nav uses 16px', () => {
   assert.match(read('MobileMenu'), /font-black text-base text-/)
   assert.match(read('BlogListPage'), /font-black text-\[15px\]/)
 })
+
+
+test('desktop TOC labels are 14px and preserve scrolling/indentation', () => {
+  const source = fs.readFileSync(new URL('../../themes/xuhome/components/SideBar.js', import.meta.url), 'utf8')
+  assert.match(source, /block text-sm font-semibold/)
+  assert.match(source, /overflow-y-auto overscroll-contain/)
+  assert.match(source, /item.indentLevel/)
+})
