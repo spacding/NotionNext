@@ -3,7 +3,7 @@ import { active, exchange, owner, readAuth, readPosts, recent, saveAuth, savePos
 
 import { mirrorPhotos, readPhoto, prunePhotos } from '../../../lib/rixi-notes/photo-server'
 import { visiblePhoto, MAX_PHOTO_BYTES } from '../../../lib/rixi-notes/photo-core.mjs'
-import { runSync, linkRefreshAllowed } from '../../../lib/rixi-notes/sync-run.mjs'
+import { runSync } from '../../../lib/rixi-notes/sync-run.mjs'
 import { freshSnapshot } from '../../../lib/rixi-notes/sync-policy.mjs'
 
 import { publicProfile, snapshotAvatar } from '../../../lib/rixi-notes/profile.mjs'
@@ -38,13 +38,17 @@ function method(req, res, allowed) {
   res.status(405).end()
   return false
 }
-function sync(options) {
+function sync() {
   return runSync({ readAuth, saveAuth, exchange, owner, recent, readPosts, savePosts,
-    mirrorPhotos, prunePhotos }, options)
+    mirrorPhotos, prunePhotos })
 }
 export default async function handler(req, res) {
   security(res)
   const action = req.query.action
+  // Permanently retired paths, before checking credentials or calling X.
+  if (action === 'photo-backfill' || action === 'link-refresh-once-20261226') {
+    return res.status(410).json({ state: 'expired' })
+  }
   if (action === 'avatar') {
     if (!method(req, res, ['GET'])) return
     if (!active()) return res.status(404).end()
@@ -88,7 +92,7 @@ export default async function handler(req, res) {
   }
   // No private state or X requests from Preview or in an unconfigured deployment.
   if (!active()) {
-    if (action === 'sync' || action === 'link-refresh-once-20261226') {
+    if (action === 'sync') {
       if (!method(req, res, ['GET'])) return
       return res.status(200).json({ state: 'disabled' })
     }
@@ -138,23 +142,6 @@ export default async function handler(req, res) {
         status = '首次同步未成功，后续将在定时运行时重试。'
       }
       return html(res, 200, '已完成 @' + HANDLE + ' 的只读授权。' + status + '<a href="/notes">返回只言片语</a>')
-    }
-    if (action === 'photo-backfill') {
-      if (!method(req, res, ['POST'])) return
-      if (process.env.X_MEDIA_ENABLED !== '1' || Date.now() >= Date.parse('2026-12-25T16:00:00Z') || !process.env.X_MEDIA_BACKFILL_SECRET ||
-        !equal(req.headers.authorization, 'Bearer ' + process.env.X_MEDIA_BACKFILL_SECRET)) return res.status(401).end()
-      stage = 'photo-backfill'
-      const result = await sync({ backfill: true })
-      return res.status(200).json(result)
-    }
-    if (action === 'link-refresh-once-20261226') {
-      if (!method(req, res, ['GET'])) return
-      if (!process.env.CRON_SECRET || !equal(req.headers.authorization, 'Bearer ' + process.env.CRON_SECRET)) return res.status(401).end()
-      if (!linkRefreshAllowed(Date.now())) return res.status(410).json({ state: 'expired' })
-      stage = 'link-refresh-once-20261226'
-      const result = await sync({ linkRefresh: true })
-      console.info('[rixi-x] link refresh result', result.state)
-      return res.status(200).json(result)
     }
     if (action === 'sync') {
       if (!method(req, res, ['GET'])) return
