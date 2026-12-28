@@ -3,14 +3,14 @@ import { useEffect, useState } from 'react'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import { LayoutBase as NotesLayout } from '@/themes/xuhome'
 import { noteDisplayParts, metricText } from '@/lib/rixi-notes/note-display.mjs'
-import { TYPES, FILTERS, noteKind, matchesKind, referenceAction } from '@/lib/rixi-notes/activity-display.mjs'
+import { TYPES, FILTERS, noteKind, matchesKind, referenceAction, referenceHandle } from '@/lib/rixi-notes/activity-display.mjs'
 import RixiImageLightbox from '@/components/RixiImageLightbox'
 
 // Clearly labeled preview copy. Replace with approved posts, never a raw X archive.
 const NOTES = [
-  { id: 'example-quote', kind: 'quote', date: '2026-12-19', text: '与其追求更多记录，不如让已经记下来的东西真正被看见。', metrics: { likes: 8, replies: 2, bookmarks: 1 } },
-  { id: 'example-reply', kind: 'reply', date: '2026-12-18', text: '我也觉得，工具的价值在于减少打断，而不只是增加功能。', metrics: { likes: 4, replies: 1, bookmarks: 0 } },
-  { id: 'example-repost', kind: 'repost', date: '2026-12-17', text: '' },
+  { id: 'example-quote', kind: 'quote', referenceAuthor: 'example_writer', date: '2026-12-19', text: '与其追求更多记录，不如让已经记下来的东西真正被看见。', metrics: { likes: 8, replies: 2, bookmarks: 1 } },
+  { id: 'example-reply', kind: 'reply', referenceAuthor: 'example_reader', date: '2026-12-18', text: '我也觉得，工具的价值在于减少打断，而不只是增加功能。', metrics: { likes: 4, replies: 1, bookmarks: 0 } },
+  { id: 'example-repost', kind: 'repost', referenceAuthor: 'example_studio', date: '2026-12-17', text: '' },
   { id: 'desk-light', date: '2026-12-16', text: '傍晚那束光只在桌上停了十几分钟。挪开杯子，桌面就像换了一张底片。\n示例链接：https://example.com', metrics: { likes: 12, replies: 3, bookmarks: 2 } },
   { id: 'wifi-name', date: '2026-12-14', text: '给家里的 Wi-Fi 重新命名。真正省事的不是改设置，而是先记下哪些设备还连着旧网络。', metrics: { likes: 6, replies: 1, bookmarks: 0 } },
   { id: 'short-note', date: '2026-12-11', text: '有些想法不必凑成一篇长文。留两句话，过一阵子再看，反而更容易记起当时在想什么。', metrics: { likes: 8, replies: 0, bookmarks: 1 } },
@@ -31,7 +31,11 @@ const PROFILE_URL = 'https://x.com/sunmrcln0l'
 const DEFAULT_PROFILE = { name: 'Sunmrc', avatarUrl: '/rixi-logo.png' }
 const ACTION_BASE = 'inline-flex min-h-11 items-center gap-1.5 rounded-md tabular-nums hover:text-[color:var(--xuhome-console-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--xuhome-console-primary)]'
 
-function NoteAuthor({ profile, date, kind }) {
+function NoteAuthor({ profile, note, example }) {
+  const kind = noteKind(note)
+  const date = note.date
+  const author = referenceHandle(note)
+  const verb = { reply: '回复', repost: '转发', quote: '引用' }[kind]
   return (
     <div className='mb-3 flex min-w-0 flex-wrap items-center gap-2 text-sm'>
       <a href={PROFILE_URL} target='_blank' rel='noopener noreferrer' className='inline-flex min-w-0 items-center gap-2 font-semibold hover:text-[color:var(--xuhome-console-primary)] focus-visible:ring-2 focus-visible:ring-[var(--xuhome-console-primary)]' aria-label={profile.name + ' 的 X 主页'}>
@@ -40,7 +44,13 @@ function NoteAuthor({ profile, date, kind }) {
       </a>
       <span aria-hidden='true' className='text-[color:var(--xuhome-console-text-secondary)]'>·</span>
       <time dateTime={date} className='whitespace-nowrap tabular-nums text-[color:var(--xuhome-console-text-secondary)]'>{date}</time>
-      {kind !== 'original' && <span className='ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm text-[color:var(--xuhome-console-primary)]' style={{ background: 'color-mix(in srgb, var(--xuhome-console-primary) 9%, transparent)' }}><i aria-hidden='true' className={kind === 'reply' ? 'fas fa-reply' : kind === 'quote' ? 'fas fa-quote-right' : 'fas fa-retweet'} />{TYPES[kind]}</span>}
+      {verb && <>
+        <span aria-hidden='true' className='text-[color:var(--xuhome-console-text-secondary)]'>·</span>
+        <span className='inline-flex min-w-0 flex-wrap items-baseline gap-1 text-sm text-[color:var(--xuhome-console-text-secondary)]'>
+          <span>{verb}</span>
+          {author && (example ? <span className='font-medium'>@{author}</span> : <a href={'https://x.com/' + author} target='_blank' rel='noopener noreferrer' className='font-medium break-all hover:text-[color:var(--xuhome-console-primary)] focus-visible:ring-2 focus-visible:ring-[var(--xuhome-console-primary)]' aria-label={author + ' 的 X 主页'}>@{author}</a>)}
+        </span>
+      </>}
     </div>
   )
 }
@@ -146,7 +156,7 @@ export default function NotesPage() {
     return { ...note, displayParts, displayText: displayParts.map(part => part.text).join('') }
   }).filter(note =>
     matchesKind(note, activityUI ? type : 'all') &&
-    [note.displayText, note.date, TYPES[noteKind(note)] || ''].some(value => typeof value === 'string' && value.toLowerCase().includes(keyword))
+    [note.displayText, note.date, TYPES[noteKind(note)] || '', referenceHandle(note) ? '@' + referenceHandle(note) : ''].some(value => typeof value === 'string' && value.toLowerCase().includes(keyword))
   ).sort((a, b) => (b.createdAt || b.date).localeCompare(a.createdAt || a.date) || b.id.localeCompare(a.id))
   const visible = matching.slice(0, limit)
 
@@ -190,7 +200,7 @@ export default function NotesPage() {
           {visible.map(note => (
             <li key={note.id} id={note.id} className='scroll-mt-24'>
               <article className='rounded-2xl border p-5 sm:p-6' style={{ background: 'var(--xuhome-console-card)', borderColor: 'color-mix(in srgb, var(--xuhome-console-border) 45%, transparent)', boxShadow: '0 3px 12px color-mix(in srgb, var(--xuhome-console-primary) 7%, transparent)' }}>
-                <NoteAuthor profile={profile} date={note.date} kind={noteKind(note)} />
+                <NoteAuthor profile={profile} note={note} example={feed.mode === 'example'} />
                 <div className='min-w-0'>
                   {note.displayText && <p className='rixi-reading rixi-reading-copy whitespace-pre-wrap break-words text-base leading-8'>{note.displayParts.map((part, index) => part.href ? <a key={index} href={part.href} target='_blank' rel='noopener noreferrer' className='break-all text-[color:var(--xuhome-console-primary)] underline underline-offset-4'>{part.text}</a> : part.text)}</p>}
                   {noteKind(note) !== 'repost' && <PhotoGrid photos={note.photos || (feed.mode === 'example' && note.id === 'desk-light' ? PREVIEW_PHOTOS : [])} />}

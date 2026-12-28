@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { MAX_POSTS, normalizePosts } from '../../lib/rixi-notes/x-core.mjs'
 import { photoCandidates } from '../../lib/rixi-notes/photo-core.mjs'
-import { matchesKind, referenceAction, publicActivityPosts } from '../../lib/rixi-notes/activity-display.mjs'
+import { matchesKind, referenceAction, publicActivityPosts, referenceHandle } from '../../lib/rixi-notes/activity-display.mjs'
 
 const owner = '123'
 const p = { id: '10', author_id: owner, created_at: '2026-12-28T12:00:00Z', text: '我的正文' }
@@ -26,7 +26,7 @@ test('own replies and quotes retain own text; references are link-only', () => {
   assert.equal(byId('12').kind,'quote')
   assert.equal(byId('12').text,'我的引用评论')
   assert.equal(byId('12').referenceUrl,'https://x.com/i/web/status/101')
-  assert.deepEqual(byId('13'),{id:'13',date:'2026-12-28',createdAt:p.created_at,kind:'repost',text:'',sourceUrl:'https://x.com/i/web/status/102',referenceUrl:'https://x.com/i/web/status/102'})
+  assert.deepEqual(byId('13'),{id:'13',date:'2026-12-28',createdAt:p.created_at,kind:'repost',text:'',referenceAuthor:'someone',sourceUrl:'https://x.com/i/web/status/102',referenceUrl:'https://x.com/i/web/status/102'})
 })
 test('no third-party rows, invalid reference or unexpected type allowed; duplicate IDs rejected', () => {
   const invalid=[{...p,author_id:'456'},{...reply,id:'14',referenced_tweets:[{type:'replied_to',id:'invalid'}]},
@@ -53,4 +53,22 @@ test('filters are backward compatible; 转帖 includes quotes; reference links n
   assert.equal(referenceAction({kind:'reply',sourceUrl:'https://x.com/other/status/1'}).href,null)
   assert.equal(publicActivityPosts(rows,false).length,1)
   assert.equal(publicActivityPosts(rows,true).length,4)
+})
+
+test('attribution only from the existing verified owner-timeline reference metadata',()=>{
+  const replyWithMention = {...reply,text:'@Reader 我的回复',entities:{mentions:[{id:'456',username:'Reader'},{id:'99',username:'Bystander'}]}}
+  const quoteWithEntity = {...quote,note_tweet:{text:'我的评论 https://t.co/q',entities:{urls:[{url:'https://t.co/q',expanded_url:'https://x.com/Writer/status/101'}]}}}
+  const rows=normalizePosts([replyWithMention,quoteWithEntity,repost,p],owner,opts)
+  const byId=id=>rows.find(x=>x.id===id)
+  assert.equal(referenceHandle(byId('11')),'reader')
+  assert.equal(referenceHandle(byId('12')),'writer')
+  assert.equal(referenceHandle(byId('13')),'someone')
+  assert.equal(referenceHandle(byId('10')),null)
+  const [wrong]=normalizePosts([{...replyWithMention,entities:{mentions:[{id:'999',username:'Reader'}]}}],owner,opts)
+  assert.equal(referenceHandle(wrong),null)
+  const [wrongQuote]=normalizePosts([{...quoteWithEntity,note_tweet:{text:'https://t.co/q',entities:{urls:[{url:'https://t.co/q',expanded_url:'https://x.com/Writer/status/999'}]}}}],owner,opts)
+  assert.equal(referenceHandle(wrongQuote),null)
+  assert.equal(referenceHandle({kind:'repost',referenceAuthor:'evil/../foo'}),null)
+  const [self]=normalizePosts([{...reply,in_reply_to_user_id:owner}],owner,opts)
+  assert.equal(referenceHandle(self),'sunmrcln0l')
 })
