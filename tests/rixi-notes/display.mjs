@@ -49,7 +49,9 @@ test('normalization keeps approved original posts and their real link/metric sum
 test('metrics and entities use the same bounded timeline request and preview only examples', () => {
   const read = p => fs.readFileSync(new URL('../../'+p,import.meta.url),'utf8')
   const server = read('lib/rixi-notes/x-server.js')
-  assert.match(server, /max_results: String\(MAX_POSTS\), exclude: 'retweets,replies'/)
+  assert.match(server, /max_results: String\(MAX_POSTS\), \.\.\.\(includeActivity \? \{\} : \{ exclude: 'retweets,replies' \}\)/)
+  assert.match(server, /process.env.X_ACTIVITY_ENABLED === '1'/)
+  assert.doesNotMatch(server, /expansions:\s*['"][^'"]*referenced_/)
   assert.match(server, /'tweet.fields': '[^']*public_metrics,entities'/)
   const page = read('pages/notes/index.js')
   assert.match(page, /fas fa-heart/)

@@ -1,11 +1,12 @@
 import { authorizeUrl, equal, HANDLE, MAX_POSTS, open, random, seal, SITE } from '../../../lib/rixi-notes/x-core.mjs'
-import { active, exchange, owner, readAuth, readPosts, recent, saveAuth, savePosts } from '../../../lib/rixi-notes/x-server'
+import { active, activityEnabled, exchange, owner, readAuth, readPosts, recent, saveAuth, savePosts } from '../../../lib/rixi-notes/x-server'
 
 import { mirrorPhotos, readPhoto, prunePhotos } from '../../../lib/rixi-notes/photo-server'
 import { visiblePhoto, MAX_PHOTO_BYTES } from '../../../lib/rixi-notes/photo-core.mjs'
 import { runSync } from '../../../lib/rixi-notes/sync-run.mjs'
 import { freshSnapshot } from '../../../lib/rixi-notes/sync-policy.mjs'
 
+import { publicActivityPosts } from '../../../lib/rixi-notes/activity-display.mjs'
 import { publicProfile, snapshotAvatar } from '../../../lib/rixi-notes/profile.mjs'
 
 const COOKIE = '__Host-rixi-x-pkce'
@@ -66,7 +67,8 @@ export default async function handler(req, res) {
     if (!method(req, res, ['GET'])) return
     if (!active()) return res.status(404).end()
     try {
-      const photo = visiblePhoto((await readPosts())?.value, req.query.key)
+      const snapshot = (await readPosts())?.value
+      const photo = visiblePhoto(snapshot && { ...snapshot, posts: publicActivityPosts(snapshot.posts, activityEnabled()) }, req.query.key)
       if (!photo) return res.status(404).end()
       const file = await readPhoto(photo.key)
       if (!file || file.statusCode !== 200 || !file.stream) return res.status(404).end()
@@ -83,9 +85,9 @@ export default async function handler(req, res) {
     try {
       const snapshot = (await readPosts())?.value
       if (!freshSnapshot(snapshot)) {
-        return res.status(200).json({ mode: 'pending' })
+        return res.status(200).json({ mode: 'pending', activityEnabled: activityEnabled() })
       }
-      return res.status(200).json({ mode: 'live', syncedAt: snapshot.syncedAt, posts: snapshot.posts.slice(0, MAX_POSTS), profile: publicProfile(snapshot.profile) })
+      return res.status(200).json({ mode: 'live', syncedAt: snapshot.syncedAt, posts: publicActivityPosts(snapshot.posts, activityEnabled()).slice(0, MAX_POSTS), activityEnabled: activityEnabled(), profile: publicProfile(snapshot.profile) })
     } catch {
       return res.status(200).json({ mode: 'pending' })
     }
