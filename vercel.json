@@ -19,8 +19,12 @@
       "schedule": "0 1 * * 5"
     },
     {
-      "path": "/api/x-auth/archive-probe-20270101",
-      "schedule": "0 8 1 1 *"
+      "path": "/api/x-auth/archive-compliance-20270101",
+      "schedule": "0 8 1-2 1 *"
+    },
+    {
+      "path": "/api/x-auth/archive-compliance-status-20270101",
+      "schedule": "0 10 1-2 1 *"
     }
   ],
   "installCommand": "yarn install --frozen-lockfile --non-interactive"
