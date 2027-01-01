@@ -15,9 +15,9 @@ test('weekly sync keeps historical leases but does not re-run or consult expired
   assert.equal(snapshot.posts[0].links[1].media,true)
   assert.deepEqual(snapshot.profile,{name:'Sunmrc'})
 })
-test('only weekly cron and the dated read-only compliance probe are configured; retired routes remain inert',()=>{
+test('only weekly cron and the dated compliance job checks are configured; retired routes remain inert',()=>{
   const cfg=JSON.parse(fs.readFileSync(new URL('../../vercel.json',import.meta.url)))
-  assert.deepEqual(cfg.crons,[{path:'/api/x-auth/sync',schedule:'0 1 * * 5'},{path:'/api/x-auth/archive-probe-20270101',schedule:'0 8 1 1 *'}])
+  assert.deepEqual(cfg.crons,[{path:'/api/x-auth/sync',schedule:'0 1 * * 5'},{path:'/api/x-auth/archive-compliance-20270101',schedule:'0 8 1-2 1 *'},{path:'/api/x-auth/archive-compliance-status-20270101',schedule:'0 10 1-2 1 *'}])
   const route=fs.readFileSync(new URL('../../pages/api/x-auth/[action].js',import.meta.url),'utf8')
   const retire=route.indexOf("if (action === 'photo-backfill' || action === 'link-refresh-once-20261226')")
   assert.ok(retire>=0&&retire<route.indexOf("if (action === 'avatar')"))
