@@ -42,7 +42,7 @@ test('new UI has linked author, matching icon boxes, and all actual action links
   assert.match(page,/feed.profile\?\.hasAvatar/)
   const route=fs.readFileSync(new URL('../../pages/api/x-auth/[action].js',import.meta.url),'utf8')
   const block=route.slice(route.indexOf("if (action === 'avatar')"),route.indexOf("if (action === 'photo')"))
-  assert.match(block,/!active\(\)/);assert.match(block,/freshSnapshot\(snapshot\)/);assert.match(block,/snapshotAvatar\(snapshot.profile\)/)
+  assert.match(block,/!active\(\)/);assert.match(block,/readVisibleSnapshot\(\)/);assert.match(block,/snapshotAvatar\(snapshot.profile\)/)
   const server=fs.readFileSync(new URL('../../lib/rixi-notes/x-server.js',import.meta.url),'utf8')
   assert.match(server,/xFetch\('users\/me', token, \{ 'user.fields': includeProfile \? 'protected,profile_image_url' : 'protected' \}\)/)
 })

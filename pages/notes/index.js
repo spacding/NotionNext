@@ -125,7 +125,11 @@ export default function NotesPage() {
   useEffect(() => {
     if (IS_PREVIEW) return // Preview is deterministic and never reads live X data.
     let cancelled = false
-    fetch('/api/x-auth/notes', { cache: 'no-store' })
+    let inFlight = false
+    const refresh = () => {
+      if (cancelled || inFlight) return
+      inFlight = true
+      fetch('/api/x-auth/notes', { cache: 'no-store' })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (cancelled) return
@@ -143,7 +147,13 @@ export default function NotesPage() {
       .catch(() => {
         if (!cancelled && !IS_PREVIEW) setFeed({ mode: 'unavailable', posts: [] })
       })
-    return () => { cancelled = true }
+      .finally(() => { inFlight = false })
+    }
+    refresh()
+    const interval = setInterval(() => { if (document.visibilityState === 'visible') refresh() }, 15 * 60 * 1000)
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { cancelled = true; clearInterval(interval); document.removeEventListener('visibilitychange', onVisible) }
   }, [])
   const profile = {
     name: typeof feed.profile?.name === 'string' && feed.profile.name.trim() ? feed.profile.name : DEFAULT_PROFILE.name,
