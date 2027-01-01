@@ -19,6 +19,12 @@ const NOTES = [
 ]
 const INITIAL_LIMIT = 12
 const IS_PREVIEW = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview'
+// Preview exercises archives beyond the previous hard-coded 25-post ceiling.
+const ARCHIVE_EXAMPLES = IS_PREVIEW ? Array.from({length:32},(_,i)=>({
+  id:'archive-example-'+i,
+  date:new Date(Date.UTC(2026,10,28-i)).toISOString().slice(0,10),
+  text:'历史片语布局示例 '+(i+1)+'（非真实推文）'
+})) : []
 const PREVIEW_PHOTOS = IS_PREVIEW ? [{ key:'logo',src:'/rixi-logo.png',alt:'图片布局示例（非 X 推文附件）' }, { key:'avatar',src:'/avatar.png',alt:'图片布局示例（非 X 推文附件）' }] : []
 
 function XIcon() {
@@ -121,7 +127,7 @@ export default function NotesPage() {
   const [query, setQuery] = useState('')
   const [type, setType] = useState('all')
   const [limit, setLimit] = useState(INITIAL_LIMIT)
-  const [feed, setFeed] = useState(() => IS_PREVIEW ? { mode: 'example', posts: NOTES } : { mode: 'loading', posts: [] })
+  const [feed, setFeed] = useState(() => IS_PREVIEW ? { mode: 'example', posts: [...NOTES,...ARCHIVE_EXAMPLES] } : { mode: 'loading', posts: [] })
   useEffect(() => {
     if (IS_PREVIEW) return // Preview is deterministic and never reads live X data.
     let cancelled = false
@@ -241,3 +247,4 @@ export async function getStaticProps({ locale }) {
     }
   }
 }
+
