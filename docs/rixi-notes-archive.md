@@ -1,6 +1,6 @@
-# 只言片语：历史补齐与每周增量（准备分支）
+# 只言片语：历史补齐与每周增量
 
-This is a deliberately **non-activated** implementation stage. The normal weekly
+The original preparation stage described below was deliberately **non-activated**. See the later activation and verification sections for the current state. The normal weekly
 25-post job, private rolling snapshot, OAuth credentials, public routes and budget
 are unchanged. Preview uses 40 clearly marked fixtures only. No live X request is
 made by this branch, preview, or offline tests.
@@ -65,3 +65,7 @@ The first historical pagination job is restricted to one claim, only after the r
 
 ## Live archive activation (January 1, 2027)
 The production backfill completed 101 public owner activities and 45 photos in five pages, with $0.76 estimated conservative upper read cost (not a verified invoice). The live route uses the archive and shows only records with verified public owner visibility and per-post proof less than 24 hours old; no fallback to the rolling snapshot when the archive is expected. Photo and avatar routes use exactly the same authorization. Friday sync uses exclusive since_id, exact same auth/weekly lease and $0.25 conservative per-attempt envelope; only completed ranges advance the checkpoint. The X console's $2 monthly cap and no auto-recharge remain authoritative. Four distinct daily cron checks (UTC 00/06/12/18) poll asynchronous Batch Compliance, renew owner checks at most every 16 hours, and submit a fresh batch only when no outstanding job and the previous attempt is at least 16 hours old. Failed proof expires rather than asserting public availability; explicit deletes/edits remove stale stored records. Initial check remains separately scheduled until its verified result is applied. No third-party content bodies, new OAuth permissions or X write actions; no change to Notion or site configuration.
+
+
+## Production verification and retirement (January 2, 2027)
+The initial 25-ID check completed without deletions or edits and was applied to the archive. Strong matching Blob revision validation was deployed after storage lock acquisition failed before sending X requests. The normal maintenance job at 08:04 UTC+08 submitted all 101 IDs; at 14:41 UTC+08 the owner and the completed batch were verified, with 0 deletions and 0 edits. The public notes API then returned 101 unique activities and 45 images. The two dated compliance cron entries have been retired; their guarded, expiring routes and private receipt are retained, and the four ordinary daily checks and Friday incremental cron continue unchanged. No credential, archive or billing setting changed.
